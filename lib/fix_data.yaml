@@ -399,17 +399,3 @@ transforms:
       - kind: 'rename'
         newName: 'isRunning'
 
-  # ============================================================================
-  # CommandBuilder Parameter Renames
-  # ============================================================================
-
-  - title: 'Rename parameter whileExecuting to whileRunning in CommandBuilder'
-    date: 2025-11-13
-    element:
-      uris: ['package:command_it/command_it.dart']
-      constructor: ''
-      inClass: 'CommandBuilder'
-    changes:
-      - kind: 'renameParameter'
-        oldName: 'whileExecuting'
-        newName: 'whileRunning'

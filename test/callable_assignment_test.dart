@@ -1,6 +1,7 @@
 import 'package:command_it/command_it.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
+
+typedef VoidCallback = void Function();
 
 /// This test demonstrates the Dart language limitation with callable classes
 /// and function-typed parameters.
@@ -48,67 +49,6 @@ void main() {
       VoidCallback lambdaRun = () => command.run();
       lambdaRun();
       expect(callCount, 3);
-    });
-
-    testWidgets('Demonstrate patterns with Flutter widgets',
-        (WidgetTester tester) async {
-      var pressCount = 0;
-      final command = Command.createSyncNoParamNoResult(() {
-        pressCount++;
-      });
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                // ⚠️  IMPLICIT CALL TEAR-OFF - Triggers linter warning:
-                // FloatingActionButton(
-                //   onPressed: command,  // Warning: implicit_call_tearoffs
-                //   child: Icon(Icons.add),
-                // ),
-
-                // ✅ WORKS - Method tear-off (RECOMMENDED)
-                FloatingActionButton(
-                  onPressed: command.run,
-                  child: const Icon(Icons.add),
-                ),
-
-                // ✅ WORKS - Lambda wrapping
-                TextButton(
-                  onPressed: () => command(),
-                  child: const Text('Press'),
-                ),
-
-                // ✅ WORKS - Lambda calling run
-                ElevatedButton(
-                  onPressed: () => command.run(),
-                  child: const Text('Run'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-
-      // Test method tear-off pattern
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pump();
-      expect(pressCount, 1);
-
-      // Test lambda pattern
-      await tester.tap(find.byType(TextButton));
-      await tester.pump();
-      expect(pressCount, 2);
-
-      // Test lambda run pattern
-      await tester.tap(find.byType(ElevatedButton));
-      await tester.pump();
-      expect(pressCount, 3);
-
-      // Dispose command and wait for async disposal to complete
-      command.dispose();
-      await tester.pumpAndSettle();
     });
 
     test('Demonstrate with nullable callback parameters', () {

@@ -2,7 +2,7 @@
 
 import 'package:command_it/command_it.dart';
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 /// Helper class to collect values emitted by ValueListenables
 class Collector<T> {
@@ -75,8 +75,8 @@ void main() {
       expect(progressCollector.values, [0.5, 1.0]);
 
       // Out of bounds values should assert in debug mode
-      expect(() => handle.updateProgress(-0.1), throwsAssertionError);
-      expect(() => handle.updateProgress(1.1), throwsAssertionError);
+      expect(() => handle.updateProgress(-0.1), throwsA(isA<AssertionError>()));
+      expect(() => handle.updateProgress(1.1), throwsA(isA<AssertionError>()));
     });
 
     test('updateStatusMessage updates value and notifies', () {
@@ -178,21 +178,21 @@ void main() {
       final statusValues = <String?>[];
       bool wasCanceled = false;
 
-      final command = Command.createAsyncWithProgress<int, String>(
-        (count, handle) async {
-          for (int i = 0; i < count; i++) {
-            if (handle.isCanceled.value) {
-              wasCanceled = true;
-              return 'Canceled';
-            }
-            handle.updateProgress((i + 1) / count);
-            handle.updateStatusMessage('Processing item ${i + 1}');
-            await Future<void>.delayed(const Duration(milliseconds: 10));
+      final command = Command.createAsyncWithProgress<int, String>((
+        count,
+        handle,
+      ) async {
+        for (int i = 0; i < count; i++) {
+          if (handle.isCanceled.value) {
+            wasCanceled = true;
+            return 'Canceled';
           }
-          return 'Done';
-        },
-        initialValue: '',
-      );
+          handle.updateProgress((i + 1) / count);
+          handle.updateStatusMessage('Processing item ${i + 1}');
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+        return 'Done';
+      }, initialValue: '');
 
       // Observe progress and status from the command
       command.progress.listen((value, _) => progressValues.add(value));
@@ -214,19 +214,19 @@ void main() {
 
     test('supports cancellation via ProgressHandle', () {
       fakeAsync((async) {
-        final command = Command.createAsyncWithProgress<void, String>(
-          (_, handle) async {
-            for (int i = 0; i < 10; i++) {
-              if (handle.isCanceled.value) {
-                return 'Canceled';
-              }
-              handle.updateProgress((i + 1) / 10);
-              await Future<void>.delayed(const Duration(milliseconds: 100));
+        final command = Command.createAsyncWithProgress<void, String>((
+          _,
+          handle,
+        ) async {
+          for (int i = 0; i < 10; i++) {
+            if (handle.isCanceled.value) {
+              return 'Canceled';
             }
-            return 'Completed';
-          },
-          initialValue: '',
-        );
+            handle.updateProgress((i + 1) / 10);
+            await Future<void>.delayed(const Duration(milliseconds: 100));
+          }
+          return 'Completed';
+        }, initialValue: '');
 
         command.run();
         async.elapse(const Duration(milliseconds: 250));
@@ -248,16 +248,16 @@ void main() {
     test('progress state resets automatically on new run', () async {
       int executionCount = 0;
 
-      final command = Command.createAsyncWithProgress<void, String>(
-        (_, handle) async {
-          executionCount++;
-          handle.updateProgress(0.5);
-          handle.updateStatusMessage('Running execution $executionCount');
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          return 'Execution $executionCount complete';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncWithProgress<void, String>((
+        _,
+        handle,
+      ) async {
+        executionCount++;
+        handle.updateProgress(0.5);
+        handle.updateStatusMessage('Running execution $executionCount');
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return 'Execution $executionCount complete';
+      }, initialValue: '');
 
       // First run
       await command.runAsync();
@@ -305,19 +305,18 @@ void main() {
     test('provides ProgressHandle without requiring parameter', () async {
       final statusValues = <String?>[];
 
-      final command = Command.createAsyncNoParamWithProgress<String>(
-        (handle) async {
-          handle.updateStatusMessage('Starting...');
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          handle.updateProgress(0.5);
-          handle.updateStatusMessage('Halfway...');
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          handle.updateProgress(1.0);
-          handle.updateStatusMessage('Complete');
-          return 'Success';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParamWithProgress<String>((
+        handle,
+      ) async {
+        handle.updateStatusMessage('Starting...');
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        handle.updateProgress(0.5);
+        handle.updateStatusMessage('Halfway...');
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        handle.updateProgress(1.0);
+        handle.updateStatusMessage('Complete');
+        return 'Success';
+      }, initialValue: '');
 
       command.statusMessage.listen((value, _) => statusValues.add(value));
 
@@ -336,15 +335,16 @@ void main() {
       final progressValues = <double>[];
       bool executed = false;
 
-      final command = Command.createAsyncNoResultWithProgress<int>(
-        (count, handle) async {
-          for (int i = 0; i < count; i++) {
-            handle.updateProgress((i + 1) / count);
-            await Future<void>.delayed(const Duration(milliseconds: 5));
-          }
-          executed = true;
-        },
-      );
+      final command = Command.createAsyncNoResultWithProgress<int>((
+        count,
+        handle,
+      ) async {
+        for (int i = 0; i < count; i++) {
+          handle.updateProgress((i + 1) / count);
+          await Future<void>.delayed(const Duration(milliseconds: 5));
+        }
+        executed = true;
+      });
 
       command.progress.listen((value, _) => progressValues.add(value));
 
@@ -358,13 +358,15 @@ void main() {
   });
 
   group('Command.createAsyncNoParamNoResultWithProgress', () {
-    test('provides ProgressHandle for no-param, void-return functions',
-        () async {
-      final statusValues = <String?>[];
-      bool executed = false;
+    test(
+      'provides ProgressHandle for no-param, void-return functions',
+      () async {
+        final statusValues = <String?>[];
+        bool executed = false;
 
-      final command = Command.createAsyncNoParamNoResultWithProgress(
-        (handle) async {
+        final command = Command.createAsyncNoParamNoResultWithProgress((
+          handle,
+        ) async {
           handle.updateStatusMessage('Step 1');
           await Future<void>.delayed(const Duration(milliseconds: 5));
           handle.updateProgress(0.33);
@@ -375,62 +377,64 @@ void main() {
           await Future<void>.delayed(const Duration(milliseconds: 5));
           handle.updateProgress(1.0);
           executed = true;
-        },
-      );
+        });
 
-      command.statusMessage.listen((value, _) => statusValues.add(value));
+        command.statusMessage.listen((value, _) => statusValues.add(value));
 
-      await command.runAsync();
+        await command.runAsync();
 
-      expect(executed, true);
-      expect(command.progress.value, 1.0);
-      expect(statusValues, ['Step 1', 'Step 2', 'Step 3']);
+        expect(executed, true);
+        expect(command.progress.value, 1.0);
+        expect(statusValues, ['Step 1', 'Step 2', 'Step 3']);
 
-      command.dispose();
-    });
+        command.dispose();
+      },
+    );
   });
 
   group('UndoableCommand with Progress', () {
-    test('createUndoableWithProgress provides both handle and undo stack',
-        () async {
-      final progressValues = <double>[];
-      String? savedState;
+    test(
+      'createUndoableWithProgress provides both handle and undo stack',
+      () async {
+        final progressValues = <double>[];
+        String? savedState;
 
-      final command = Command.createUndoableWithProgress<int, String, String>(
-        (count, handle, undoStack) async {
-          handle.updateStatusMessage('Processing...');
-          savedState = 'state_before_$count';
-          undoStack.push(savedState!);
+        final command = Command.createUndoableWithProgress<int, String, String>(
+          (count, handle, undoStack) async {
+            handle.updateStatusMessage('Processing...');
+            savedState = 'state_before_$count';
+            undoStack.push(savedState!);
 
-          for (int i = 0; i < count; i++) {
-            handle.updateProgress((i + 1) / count);
-            await Future<void>.delayed(const Duration(milliseconds: 5));
-          }
+            for (int i = 0; i < count; i++) {
+              handle.updateProgress((i + 1) / count);
+              await Future<void>.delayed(const Duration(milliseconds: 5));
+            }
 
-          return 'Processed $count items';
-        },
-        undo: (undoStack, reason) async {
-          final state = undoStack.pop();
-          savedState = 'undone_$state';
-          return 'Undone';
-        },
-        initialValue: '',
-      );
+            return 'Processed $count items';
+          },
+          undo: (undoStack, reason) async {
+            final state = undoStack.pop();
+            savedState = 'undone_$state';
+            return 'Undone';
+          },
+          initialValue: '',
+        );
 
-      command.progress.listen((value, _) => progressValues.add(value));
+        command.progress.listen((value, _) => progressValues.add(value));
 
-      await command.runAsync(3);
+        await command.runAsync(3);
 
-      expect(command.value, 'Processed 3 items');
-      expect(progressValues, [1 / 3, 2 / 3, 3 / 3]);
-      expect(savedState, 'state_before_3');
+        expect(command.value, 'Processed 3 items');
+        expect(progressValues, [1 / 3, 2 / 3, 3 / 3]);
+        expect(savedState, 'state_before_3');
 
-      (command as UndoableCommand).undo();
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      expect(savedState, 'undone_state_before_3');
+        (command as UndoableCommand).undo();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        expect(savedState, 'undone_state_before_3');
 
-      command.dispose();
-    });
+        command.dispose();
+      },
+    );
 
     test('createUndoableNoParamWithProgress works correctly', () async {
       String? undoState;
@@ -523,13 +527,15 @@ void main() {
 
   group('Progress Integration with Dio Pattern', () {
     test(
-        'isCanceled ValueNotifier can be listened to for external cancellation',
-        () {
-      fakeAsync((async) {
-        bool dioCanceled = false;
+      'isCanceled ValueNotifier can be listened to for external cancellation',
+      () {
+        fakeAsync((async) {
+          bool dioCanceled = false;
 
-        final command = Command.createAsyncWithProgress<void, String>(
-          (_, handle) async {
+          final command = Command.createAsyncWithProgress<void, String>((
+            _,
+            handle,
+          ) async {
             // Simulate Dio integration: listen to handle.isCanceled
             // and forward to Dio's CancelToken
             handle.isCanceled.listen((canceled, _) {
@@ -544,29 +550,26 @@ void main() {
               await Future<void>.delayed(const Duration(milliseconds: 100));
             }
             return 'Completed';
-          },
-          initialValue: '',
-        );
+          }, initialValue: '');
 
-        command.run();
-        async.elapse(const Duration(milliseconds: 250));
+          command.run();
+          async.elapse(const Duration(milliseconds: 250));
 
-        command.cancel();
-        async.elapse(const Duration(milliseconds: 50));
+          command.cancel();
+          async.elapse(const Duration(milliseconds: 50));
 
-        expect(dioCanceled, true);
-        expect(command.value, 'Dio canceled');
+          expect(dioCanceled, true);
+          expect(command.value, 'Dio canceled');
 
-        command.dispose();
-      });
-    });
+          command.dispose();
+        });
+      },
+    );
   });
 
   group('MockCommand Progress Support', () {
     test('MockCommand without withProgressHandle returns default values', () {
-      final mockCommand = MockCommand<int, String>(
-        initialValue: '',
-      );
+      final mockCommand = MockCommand<int, String>(initialValue: '');
 
       expect(mockCommand.progress.value, 0.0);
       expect(mockCommand.statusMessage.value, null);
@@ -645,28 +648,27 @@ void main() {
       mockCommand.dispose();
     });
 
-    test('MockCommand simulation methods assert without withProgressHandle',
-        () {
-      final mockCommand = MockCommand<int, String>(
-        initialValue: '',
-        withProgressHandle: false,
-      );
+    test(
+      'MockCommand simulation methods assert without withProgressHandle',
+      () {
+        final mockCommand = MockCommand<int, String>(
+          initialValue: '',
+          withProgressHandle: false,
+        );
 
-      expect(
-        () => mockCommand.updateMockProgress(0.5),
-        throwsAssertionError,
-      );
-      expect(
-        () => mockCommand.updateMockStatusMessage('Test'),
-        throwsAssertionError,
-      );
-      expect(
-        () => mockCommand.mockCancel(),
-        throwsAssertionError,
-      );
+        expect(
+          () => mockCommand.updateMockProgress(0.5),
+          throwsA(isA<AssertionError>()),
+        );
+        expect(
+          () => mockCommand.updateMockStatusMessage('Test'),
+          throwsA(isA<AssertionError>()),
+        );
+        expect(() => mockCommand.mockCancel(), throwsA(isA<AssertionError>()));
 
-      mockCommand.dispose();
-    });
+        mockCommand.dispose();
+      },
+    );
 
     test('MockCommand with progress can be used for UI testing', () {
       final mockCommand = MockCommand<void, String>(

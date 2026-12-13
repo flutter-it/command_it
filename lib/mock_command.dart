@@ -12,56 +12,6 @@ class MockCommand<TParam, TResult> extends Command<TParam, TResult> {
   /// Number of times run or the command directly was called
   int runCount = 0;
 
-  /// Deprecated: Use [runCount] instead.
-  /// This property will be removed in v10.0.0.
-  @Deprecated(
-    'Use runCount instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  int get executionCount => runCount;
-
-  @Deprecated(
-    'Use runCount instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  set executionCount(int value) => runCount = value;
-
-  /// Deprecated: Use [lastPassedValueToRun] instead.
-  /// This property will be removed in v10.0.0.
-  @Deprecated(
-    'Use lastPassedValueToRun instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  TParam? get lastPassedValueToExecute => lastPassedValueToRun;
-
-  @Deprecated(
-    'Use lastPassedValueToRun instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  set lastPassedValueToExecute(TParam? value) => lastPassedValueToRun = value;
-
-  /// Deprecated: Use [returnValuesForNextRun] instead.
-  /// This property will be removed in v10.0.0.
-  @Deprecated(
-    'Use returnValuesForNextRun instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  List<CommandResult<TParam, TResult>>? get returnValuesForNextExecute =>
-      returnValuesForNextRun;
-
-  @Deprecated(
-    'Use returnValuesForNextRun instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  set returnValuesForNextExecute(List<CommandResult<TParam, TResult>>? value) =>
-      returnValuesForNextRun = value;
-
   /// constructor that can take an optional `ValueListenable` to control if the command can be run
   /// if the wrapped function has `void` as return type [noResult] has to be `true`
   /// [withProgressHandle] if `true` creates a [ProgressHandle] to enable progress simulation in tests
@@ -71,12 +21,6 @@ class MockCommand<TParam, TResult> extends Command<TParam, TResult> {
     super.noReturnValue = false,
     super.restriction,
     super.ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    super.ifRestrictedExecuteInstead,
     super.includeLastResultInCommandResults = false,
     super.errorFilter,
     super.errorFilterFn,
@@ -92,20 +36,6 @@ class MockCommand<TParam, TResult> extends Command<TParam, TResult> {
     if (withProgressHandle) {
       _handle = ProgressHandle();
     }
-  }
-
-  /// Deprecated: Use [queueResultsForNextRunCall] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use queueResultsForNextRunCall() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  // ignore: use_setters_to_change_properties
-  void queueResultsForNextExecuteCall(
-    List<CommandResult<TParam, TResult>> values,
-  ) {
-    queueResultsForNextRunCall(values);
   }
 
   /// Can either be called directly or by calling the object itself because Commands are callable classes
@@ -126,18 +56,22 @@ class MockCommand<TParam, TResult> extends Command<TParam, TResult> {
     runCount++;
     lastPassedValueToRun = param;
     if (returnValuesForNextRun != null) {
-      returnValuesForNextRun!.map((entry) {
-        if ((entry.isRunning || entry.hasError) &&
-            _includeLastResultInCommandResults) {
-          return CommandResult<TParam, TResult>(
-            param,
-            value,
-            entry.error,
-            entry.isRunning,
-          );
-        }
-        return entry;
-      }).forEach((x) => _commandResult.value = x);
+      returnValuesForNextRun!
+          .map((entry) {
+            if ((entry.isRunning || entry.hasError) &&
+                _includeLastResultInCommandResults) {
+              return CommandResult<TParam, TResult>(
+                param,
+                value,
+                entry.error,
+                entry.isRunning,
+                errorReaction: entry.errorReaction,
+                stackTrace: entry.stackTrace,
+              );
+            }
+            return entry;
+          })
+          .forEach((x) => _commandResult.value = x);
     } else if (_noReturnValue) {
       notifyListeners();
     } else {
@@ -145,60 +79,6 @@ class MockCommand<TParam, TResult> extends Command<TParam, TResult> {
       print('No values for execution queued');
     }
     _isRunning.value = false;
-  }
-
-  /// Deprecated: Use [run] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use run() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  @override
-  void execute([TParam? param]) => run(param);
-
-  /// Deprecated: Use [startRun] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use startRun() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  void startExecution([TParam? param]) {
-    startRun(param);
-  }
-
-  /// Deprecated: Use [endRunWithData] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use endRunWithData() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  void endExecutionWithData(TResult data) {
-    endRunWithData(data);
-  }
-
-  /// Deprecated: Use [endRunWithError] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use endRunWithError() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  void endExecutionWithError(String message) {
-    endRunWithError(message);
-  }
-
-  /// Deprecated: Use [endRunNoData] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use endRunNoData() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  void endExecutionNoData() {
-    endRunNoData();
   }
 
   /// For a more fine grained control to simulate the different states of an [Command]
@@ -271,9 +151,7 @@ class MockCommand<TParam, TResult> extends Command<TParam, TResult> {
 
   /// to be able to simulate any output of the command when it is called you can here queue the output data for the next run call
   // ignore: use_setters_to_change_properties
-  void queueResultsForNextRunCall(
-    List<CommandResult<TParam, TResult>> values,
-  ) {
+  void queueResultsForNextRunCall(List<CommandResult<TParam, TResult>> values) {
     returnValuesForNextRun = values;
   }
 

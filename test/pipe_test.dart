@@ -2,8 +2,7 @@
 
 import 'package:command_it/command_it.dart';
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 /// Helper to collect values emitted by a ValueListenable
 class Collector<T> {
@@ -33,21 +32,20 @@ void main() {
           String? receivedParam;
 
           // Source command returns a String
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return 'result_$param';
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return 'result_$param';
+          }, initialValue: '');
 
           // Target command receives a String
-          final targetCommand = Command.createAsyncNoResult<String>(
-            (param) async {
-              targetExecutionCount++;
-              receivedParam = param;
-            },
-          );
+          final targetCommand = Command.createAsyncNoResult<String>((
+            param,
+          ) async {
+            targetExecutionCount++;
+            receivedParam = param;
+          });
 
           // Pipe source to target
           sourceCommand.pipeToCommand(targetCommand);
@@ -70,25 +68,24 @@ void main() {
           int? receivedParam;
 
           // Source command returns a String
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return param;
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return param;
+          }, initialValue: '');
 
           // Target command receives an int
-          final targetCommand = Command.createAsyncNoResult<int>(
-            (param) async {
-              targetExecutionCount++;
-              receivedParam = param;
-            },
-          );
+          final targetCommand = Command.createAsyncNoResult<int>((param) async {
+            targetExecutionCount++;
+            receivedParam = param;
+          });
 
           // Pipe with transform: String -> int (length)
-          sourceCommand.pipeToCommand(targetCommand,
-              transform: (s) => s.length);
+          sourceCommand.pipeToCommand(
+            targetCommand,
+            transform: (s) => s.length,
+          );
 
           // Execute source command
           sourceCommand.run('hello');
@@ -106,19 +103,14 @@ void main() {
         fakeAsync((async) {
           int? receivedParam;
 
-          final sourceCommand = Command.createAsync<int, int>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return param * 2;
-            },
-            initialValue: 0,
-          );
+          final sourceCommand = Command.createAsync<int, int>((param) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return param * 2;
+          }, initialValue: 0);
 
-          final targetCommand = Command.createAsyncNoResult<int>(
-            (param) async {
-              receivedParam = param;
-            },
-          );
+          final targetCommand = Command.createAsyncNoResult<int>((param) async {
+            receivedParam = param;
+          });
 
           // No transform - types match (int -> int)
           sourceCommand.pipeToCommand(targetCommand);
@@ -131,98 +123,92 @@ void main() {
       });
 
       test(
-          'Pipe without transform - types dont match, calls run() without param',
-          () {
-        fakeAsync((async) {
-          var targetExecutionCount = 0;
+        'Pipe without transform - types dont match, calls run() without param',
+        () {
+          fakeAsync((async) {
+            var targetExecutionCount = 0;
 
-          // Source returns String
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
+            // Source returns String
+            final sourceCommand = Command.createAsync<String, String>((
+              param,
+            ) async {
               await Future<void>.delayed(const Duration(milliseconds: 10));
               return param;
-            },
-            initialValue: '',
-          );
+            }, initialValue: '');
 
-          // Target takes no param (void)
-          final targetCommand = Command.createAsyncNoParamNoResult(
-            () async {
+            // Target takes no param (void)
+            final targetCommand = Command.createAsyncNoParamNoResult(() async {
               targetExecutionCount++;
-            },
-          );
+            });
 
-          // No transform, types don't match - should call run() without param
-          sourceCommand.pipeToCommand(targetCommand);
+            // No transform, types don't match - should call run() without param
+            sourceCommand.pipeToCommand(targetCommand);
 
-          sourceCommand.run('trigger');
-          async.elapse(const Duration(milliseconds: 20));
+            sourceCommand.run('trigger');
+            async.elapse(const Duration(milliseconds: 20));
 
-          expect(targetExecutionCount, 1);
-        });
-      });
+            expect(targetExecutionCount, 1);
+          });
+        },
+      );
     });
 
     group('Different source ValueListenables', () {
-      test('Pipe from command.isRunning triggers on execution state change',
-          () {
-        fakeAsync((async) {
-          final isRunningValues = <bool>[];
+      test(
+        'Pipe from command.isRunning triggers on execution state change',
+        () {
+          fakeAsync((async) {
+            final isRunningValues = <bool>[];
 
-          final sourceCommand = Command.createAsync<void, String>(
-            (_) async {
+            final sourceCommand = Command.createAsync<void, String>((_) async {
               await Future<void>.delayed(const Duration(milliseconds: 10));
               return 'done';
-            },
-            initialValue: '',
-          );
+            }, initialValue: '');
 
-          // Target command collects the isRunning values
-          final targetCommand = Command.createSyncNoResult<bool>(
-            (running) {
+            // Target command collects the isRunning values
+            final targetCommand = Command.createSyncNoResult<bool>((running) {
               isRunningValues.add(running);
-            },
-          );
+            });
 
-          // Pipe isRunning to target
-          sourceCommand.isRunning.pipeToCommand(targetCommand);
+            // Pipe isRunning to target
+            sourceCommand.isRunning.pipeToCommand(targetCommand);
 
-          sourceCommand.run();
-          async.elapse(const Duration(milliseconds: 5));
+            sourceCommand.run();
+            async.elapse(const Duration(milliseconds: 5));
 
-          // Should have fired with true when execution started
-          expect(isRunningValues, contains(true));
+            // Should have fired with true when execution started
+            expect(isRunningValues, contains(true));
 
-          async.elapse(const Duration(milliseconds: 10));
+            async.elapse(const Duration(milliseconds: 10));
 
-          // Should have fired with false when execution completed
-          expect(isRunningValues, contains(false));
-        });
-      });
+            // Should have fired with false when execution completed
+            expect(isRunningValues, contains(false));
+          });
+        },
+      );
 
       test('Pipe from command.results triggers on every state change', () {
         fakeAsync((async) {
           final resultStates = <String>[];
 
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return 'result_$param';
-            },
-            initialValue: 'initial',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return 'result_$param';
+          }, initialValue: 'initial');
 
           // Target collects result states
           final targetCommand =
-              Command.createSyncNoResult<CommandResult<String?, String>>(
-            (result) {
-              if (result.isRunning) {
-                resultStates.add('loading');
-              } else if (result.hasData) {
-                resultStates.add('data:${result.data}');
-              }
-            },
-          );
+              Command.createSyncNoResult<CommandResult<String?, String>>((
+                result,
+              ) {
+                if (result.isRunning) {
+                  resultStates.add('loading');
+                } else if (result.hasData) {
+                  resultStates.add('data:${result.data}');
+                }
+              });
 
           // Pipe results to target
           sourceCommand.results.pipeToCommand(targetCommand);
@@ -242,19 +228,16 @@ void main() {
         fakeAsync((async) {
           var targetExecutionCount = 0;
 
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return param;
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return param;
+          }, initialValue: '');
 
-          final targetCommand = Command.createAsyncNoParamNoResult(
-            () async {
-              targetExecutionCount++;
-            },
-          );
+          final targetCommand = Command.createAsyncNoParamNoResult(() async {
+            targetExecutionCount++;
+          });
 
           // Pipe and get subscription
           final subscription = sourceCommand.pipeToCommand(targetCommand);
@@ -279,13 +262,12 @@ void main() {
           var target1Count = 0;
           var target2Count = 0;
 
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return param;
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return param;
+          }, initialValue: '');
 
           final target1 = Command.createAsyncNoParamNoResult(() async {
             target1Count++;
@@ -311,19 +293,16 @@ void main() {
         fakeAsync((async) {
           var targetExecutionCount = 0;
 
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return param;
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return param;
+          }, initialValue: '');
 
-          final targetCommand = Command.createAsyncNoParamNoResult(
-            () async {
-              targetExecutionCount++;
-            },
-          );
+          final targetCommand = Command.createAsyncNoParamNoResult(() async {
+            targetExecutionCount++;
+          });
 
           sourceCommand.pipeToCommand(targetCommand);
 
@@ -351,29 +330,21 @@ void main() {
           final collector = Collector<int>();
 
           // Command A: doubles the input
-          final commandA = Command.createAsync<int, int>(
-            (x) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return x * 2;
-            },
-            initialValue: 0,
-          );
+          final commandA = Command.createAsync<int, int>((x) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return x * 2;
+          }, initialValue: 0);
 
           // Command B: adds 10
-          final commandB = Command.createAsync<int, int>(
-            (x) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              return x + 10;
-            },
-            initialValue: 0,
-          );
+          final commandB = Command.createAsync<int, int>((x) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            return x + 10;
+          }, initialValue: 0);
 
           // Command C: collects the result
-          final commandC = Command.createSyncNoResult<int>(
-            (x) {
-              collector(x);
-            },
-          );
+          final commandC = Command.createSyncNoResult<int>((x) {
+            collector(x);
+          });
 
           // Chain: A -> B -> C
           commandA.pipeToCommand(commandB);
@@ -398,19 +369,16 @@ void main() {
 
           var targetExecutionCount = 0;
 
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              throw Exception('Source error');
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            throw Exception('Source error');
+          }, initialValue: '');
 
-          final targetCommand = Command.createAsyncNoParamNoResult(
-            () async {
-              targetExecutionCount++;
-            },
-          );
+          final targetCommand = Command.createAsyncNoParamNoResult(() async {
+            targetExecutionCount++;
+          });
 
           sourceCommand.pipeToCommand(targetCommand);
 
@@ -434,24 +402,23 @@ void main() {
           var sourceCompleted = false;
           String? sourceResult;
 
-          final sourceCommand = Command.createAsync<String, String>(
-            (param) async {
-              await Future<void>.delayed(const Duration(milliseconds: 10));
-              sourceCompleted = true;
-              return 'success';
-            },
-            initialValue: '',
-          );
+          final sourceCommand = Command.createAsync<String, String>((
+            param,
+          ) async {
+            await Future<void>.delayed(const Duration(milliseconds: 10));
+            sourceCompleted = true;
+            return 'success';
+          }, initialValue: '');
 
           sourceCommand.listen((value, _) {
             sourceResult = value;
           });
 
-          final targetCommand = Command.createAsyncNoResult<String>(
-            (param) async {
-              throw Exception('Target error');
-            },
-          );
+          final targetCommand = Command.createAsyncNoResult<String>((
+            param,
+          ) async {
+            throw Exception('Target error');
+          });
 
           sourceCommand.pipeToCommand(targetCommand);
 
@@ -478,12 +445,10 @@ void main() {
           initialValue: '',
         );
 
-        final targetCommand = Command.createSyncNoResult<String>(
-          (param) {
-            targetExecutionCount++;
-            receivedParam = param;
-          },
-        );
+        final targetCommand = Command.createSyncNoResult<String>((param) {
+          targetExecutionCount++;
+          receivedParam = param;
+        });
 
         sourceCommand.pipeToCommand(targetCommand);
 
@@ -499,12 +464,10 @@ void main() {
 
         final valueNotifier = ValueNotifier<int>(0);
 
-        final targetCommand = Command.createSyncNoResult<int>(
-          (param) {
-            targetExecutionCount++;
-            receivedParam = param;
-          },
-        );
+        final targetCommand = Command.createSyncNoResult<int>((param) {
+          targetExecutionCount++;
+          receivedParam = param;
+        });
 
         valueNotifier.pipeToCommand(targetCommand);
 

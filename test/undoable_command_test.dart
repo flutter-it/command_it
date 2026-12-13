@@ -1,8 +1,7 @@
 // ignore_for_file: avoid_print
 
 import 'package:command_it/command_it.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 /// Collector utility from flutter_command_test.dart
 class Collector<T> {
@@ -259,8 +258,11 @@ void main() {
       command.run();
       await Future<void>.delayed(const Duration(milliseconds: 30));
       expect(states, ['executed']);
-      expect(command.isRunning.value, false,
-          reason: 'Command should not be executing');
+      expect(
+        command.isRunning.value,
+        false,
+        reason: 'Command should not be executing',
+      );
 
       (command as UndoableCommand).undo();
       await Future<void>.delayed(const Duration(milliseconds: 30));

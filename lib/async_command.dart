@@ -10,12 +10,6 @@ class CommandAsync<TParam, TResult> extends Command<TParam, TResult> {
     required super.initialValue,
     required super.restriction,
     required super.ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    required super.ifRestrictedExecuteInstead,
     required super.includeLastResultInCommandResults,
     required super.noReturnValue,
     required super.errorFilter,
@@ -23,8 +17,8 @@ class CommandAsync<TParam, TResult> extends Command<TParam, TResult> {
     required super.notifyOnlyWhenValueChanges,
     required super.name,
     required super.noParamValue,
-  })  : _func = func,
-        _funcNoParam = funcNoParam;
+  }) : _func = func,
+       _funcNoParam = funcNoParam;
 
   @override
   // ignore: avoid_void_async

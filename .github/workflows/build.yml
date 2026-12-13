@@ -13,17 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
         with:
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
+          sdk: stable
 
       - name: Check code formatting
-        run: dart format --set-exit-if-changed .
+        run: dart format --output=none --set-exit-if-changed lib test
 
   analyze:
     runs-on: ubuntu-latest
@@ -31,17 +27,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
         with:
-          channel: stable
-          cache: true
+          sdk: stable
 
       - name: Install dependencies
-        run: flutter pub get
+        run: dart pub get --no-example
 
       - name: Run linter
-        run: dart analyze --fatal-infos .
+        run: dart analyze --fatal-infos lib test
 
   test:
     runs-on: ubuntu-latest
@@ -49,17 +44,19 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
         with:
-          channel: stable
-          cache: true
+          sdk: stable
 
       - name: Install dependencies
-        run: flutter pub get
+        run: dart pub get --no-example
 
       - name: Run tests with coverage
-        run: flutter test --coverage
+        run: |
+          dart pub global activate coverage
+          dart test --coverage=coverage
+          dart pub global run coverage:format_coverage --lcov --in=coverage --out=coverage/lcov.info --report-on=lib
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v5

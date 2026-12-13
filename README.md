@@ -15,19 +15,19 @@
 
 ---
 
-## 🔄 Migration Notice (v9.0.0)
+## 🔄 Migration Notice (v10.0.0)
 
-> **Important:** Version 9.0.0 introduces new, clearer API naming. The old API is deprecated and will be removed in v10.0.0.
+> **Important:** Version 10.0.0 is pure Dart (`package:listen` + `listen_it: ^7.0.0`), moves `CommandBuilder` and `CommandResult.toWidget()` into [`command_it_flutter`](https://pub.dev/packages/command_it_flutter), and removes the v9 deprecated naming aliases (`execute` → `run`, `isExecuting` → `isRunning`, `canExecute` → `canRun`, `ifRestrictedExecuteInstead` → `ifRestrictedRunInstead`, `ErrorHandler*` → `*ErrorFilter`, `thrownExceptions` → `errors`, `debugErrorsThrowAlways`, and deprecated `MockCommand` aliases).
 >
-> **Quick Migration:** `execute()` → `run()` | `isExecuting` → `isRunning` | `canExecute` → `canRun`
->
-> Run `dart fix --apply` to automatically update most usages.
+> Run `dart fix --apply` before upgrading from v9 to automatically migrate most usages.
 >
 > [Complete migration guide →](BREAKING_CHANGE_EXECUTE_TO_RUN.md)
 
 ---
 
-**Command pattern for Flutter - wrap functions as observable objects with automatic state management**
+**Command pattern for Dart and Flutter - wrap functions as observable objects with automatic state management**
+
+> **v10.0.0+ is pure Dart:** `command_it` now builds on `package:listen` and `listen_it` with zero Flutter SDK dependency. For Flutter's `CommandBuilder` widget and `CommandResult.toWidget()`, use [`command_it_flutter`](https://pub.dev/packages/command_it_flutter) (or `flutter_it`). Flutter apps require **Flutter 3.50+** (older Flutter versions should stay on `command_it: ^9.5.2`).
 
 Commands replace async methods with reactive alternatives. Wrap your functions, get automatic loading states, error handling, and UI integration. No manual state tracking, no try/catch everywhere.
 
@@ -54,8 +54,8 @@ Add to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  command_it: ^9.0.2
-  listen_it: ^5.3.3  # Required - commands build on ValueListenable
+  command_it: ^10.0.0
+  listen_it: ^7.0.0  # Re-exported by command_it
 ```
 
 ### Basic Example
@@ -115,11 +115,13 @@ class CounterWidget extends StatelessWidget {
 
 [Full tutorial](https://flutter-it.dev/documentation/command_it/getting_started)
 
-### Using CommandBuilder
+### Using CommandBuilder (Flutter)
 
-Simplify your UI code with the built-in builder widget:
+For Flutter UIs, install [`command_it_flutter`](https://pub.dev/packages/command_it_flutter) (or `flutter_it`) to use `CommandBuilder` and `CommandResult.toWidget()`:
 
 ```dart
+import 'package:command_it_flutter/command_it_flutter.dart';
+
 CommandBuilder<void, String>(
   command: manager.incrementCommand,
   whileRunning: (context, _, __) => CircularProgressIndicator(),

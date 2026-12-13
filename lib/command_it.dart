@@ -1,10 +1,8 @@
-// ignore_for_file: avoid_positional_boolean_parameters, deprecated_member_use_from_same_package
+// ignore_for_file: avoid_positional_boolean_parameters
 library command_it;
 
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 import 'package:listen_it/listen_it.dart';
 import 'package:quiver/core.dart';
 import 'package:stack_trace/stack_trace.dart';
@@ -15,7 +13,6 @@ export 'package:command_it/error_filters.dart';
 export 'package:listen_it/listen_it.dart';
 
 part './async_command.dart';
-part './command_builder.dart';
 part './mock_command.dart';
 part './progress_handle.dart';
 part './sync_command.dart';
@@ -48,7 +45,7 @@ class CommandResult<TParam, TResult> {
   });
 
   const CommandResult.data(TParam? param, TResult data)
-      : this(param, data, null, false);
+    : this(param, data, null, false);
 
   const CommandResult.error(
     TParam? param,
@@ -56,16 +53,16 @@ class CommandResult<TParam, TResult> {
     ErrorReaction errorReaction,
     StackTrace? stackTrace,
   ) : this(
-          param,
-          null,
-          error,
-          false,
-          errorReaction: errorReaction,
-          stackTrace: stackTrace,
-        );
+        param,
+        null,
+        error,
+        false,
+        errorReaction: errorReaction,
+        stackTrace: stackTrace,
+      );
 
   const CommandResult.isLoading([TParam? param])
-      : this(param, null, null, true);
+    : this(param, null, null, true);
 
   const CommandResult.blank() : this(null, null, null, false);
 
@@ -75,15 +72,6 @@ class CommandResult<TParam, TResult> {
   bool get hasData => data != null;
 
   bool get hasError => error != null && !isUndoValue;
-
-  /// Deprecated: Use [isRunning] instead.
-  /// This getter will be removed in v10.0.0.
-  @Deprecated(
-    'Use isRunning instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  bool get isExecuting => isRunning;
 
   @override
   bool operator ==(Object other) =>
@@ -95,11 +83,11 @@ class CommandResult<TParam, TResult> {
 
   @override
   int get hashCode => hash4(
-        data.hashCode,
-        error.hashCode,
-        isRunning.hashCode,
-        paramData.hashCode,
-      );
+    data.hashCode,
+    error.hashCode,
+    isRunning.hashCode,
+    paramData.hashCode,
+  );
 
   @override
   String toString() {
@@ -159,14 +147,6 @@ class CommandError<TParam> {
 
 typedef RunInsteadHandler<TParam> = void Function(TParam?);
 
-/// Deprecated: Use [RunInsteadHandler] instead.
-@Deprecated(
-  'Use RunInsteadHandler instead. '
-  'This will be removed in v10.0.0. '
-  'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-)
-typedef ExecuteInsteadHandler<TParam> = RunInsteadHandler<TParam>;
-
 /// Function-based error filter for simple inline error handling logic.
 ///
 /// Returns the [ErrorReaction] to use for the given error, or [ErrorReaction.defaulErrorFilter]
@@ -182,10 +162,8 @@ typedef ExecuteInsteadHandler<TParam> = RunInsteadHandler<TParam>;
 /// ```
 ///
 /// For complex or reusable error handling logic, use [ErrorFilter] objects instead.
-typedef ErrorFilterFn = ErrorReaction Function(
-  Object error,
-  StackTrace stackTrace,
-);
+typedef ErrorFilterFn =
+    ErrorReaction Function(Object error, StackTrace stackTrace);
 
 /// [Command] capsules a given handler function that can then be run by its [run] method.
 /// The result of this method is then published through its `ValueListenable` interface
@@ -209,12 +187,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     required TResult initialValue,
     required ValueListenable<bool>? restriction,
     required RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    required ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     required bool includeLastResultInCommandResults,
     required bool noReturnValue,
     required bool notifyOnlyWhenValueChanges,
@@ -222,62 +194,59 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     ErrorFilterFn? errorFilterFn,
     required String? name,
     required bool noParamValue,
-  })  : assert(
-          !(errorFilter != null && errorFilterFn != null),
-          'Cannot provide both errorFilter and errorFilterFn. Use one or the other.',
-        ),
-        assert(
-          !(ifRestrictedRunInstead != null &&
-              ifRestrictedExecuteInstead != null),
-          'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-        ),
-        _restriction = restriction,
-        _ifRestrictedRunInstead =
-            ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-        _noReturnValue = noReturnValue,
-        _noParamValue = noParamValue,
-        _includeLastResultInCommandResults = includeLastResultInCommandResults,
-        _errorFilter = errorFilter ?? errorFilterDefault,
-        _errorFilterFn = errorFilterFn,
-        _name = name,
-        super(
-          initialValue,
-          mode: notifyOnlyWhenValueChanges
-              ? CustomNotifierMode.normal
-              : CustomNotifierMode.always,
-        ) {
+  }) : assert(
+         !(errorFilter != null && errorFilterFn != null),
+         'Cannot provide both errorFilter and errorFilterFn. Use one or the other.',
+       ),
+       _restriction = restriction,
+       _ifRestrictedRunInstead = ifRestrictedRunInstead,
+       _noReturnValue = noReturnValue,
+       _noParamValue = noParamValue,
+       _includeLastResultInCommandResults = includeLastResultInCommandResults,
+       _errorFilter = errorFilter ?? errorFilterDefault,
+       _errorFilterFn = errorFilterFn,
+       _name = name,
+       super(
+         initialValue,
+         mode: notifyOnlyWhenValueChanges
+             ? CustomNotifierMode.normal
+             : CustomNotifierMode.always,
+       ) {
     _commandResult = CustomValueNotifier<CommandResult<TParam?, TResult>>(
       CommandResult.data(null, initialValue),
     );
 
     /// forward error states to the `errors` Listenable
     _commandResult
-        .where((x) => x.hasError && x.errorReaction!.shouldCallLocalHandler)
+        .where(
+          (x) =>
+              x.hasError && (x.errorReaction?.shouldCallLocalHandler ?? false),
+        )
         .listen((x, _) {
-      final originalError = CommandError<TParam>(
-        paramData: x.paramData,
-        error: x.error!,
-        command: this,
-        errorReaction: x.errorReaction!,
-        stackTrace: x.stackTrace,
-      );
-      _errors.value = originalError;
-      _errors.notifyListeners(
-        reportErrorHandlerExceptionsToGlobalHandler
-            ? (error, stackTrace) => {
-                  _internalGlobalErrorHandler(
-                    CommandError<TParam>(
-                      error: error,
-                      command: this,
-                      originalError: originalError,
-                      errorReaction: ErrorReaction.none,
+          final originalError = CommandError<TParam>(
+            paramData: x.paramData,
+            error: x.error!,
+            command: this,
+            errorReaction: x.errorReaction!,
+            stackTrace: x.stackTrace,
+          );
+          _errors.value = originalError;
+          _errors.notifyListeners(
+            reportErrorHandlerExceptionsToGlobalHandler
+                ? (error, stackTrace) => {
+                    _internalGlobalErrorHandler(
+                      CommandError<TParam>(
+                        error: error,
+                        command: this,
+                        originalError: originalError,
+                        errorReaction: ErrorReaction.none,
+                      ),
+                      stackTrace,
                     ),
-                    stackTrace,
-                  ),
-                }
-            : null,
-      );
-    });
+                  }
+                : null,
+          );
+        });
 
     // /// forward busy states to the `isExecuting` Listenable
     // _commandResult.listen((x, _) => _isRunning.value = x.isExecuting);
@@ -408,15 +377,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     }
   }
 
-  /// Deprecated: Use [run] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use run() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  void execute([TParam? param]) => run(param);
-
   StackTrace _mandatoryErrorHandling(
     StackTrace stacktrace,
     Object error,
@@ -427,10 +387,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
         : stacktrace;
 
     if (Command.assertionsAlwaysThrow && error is AssertionError) {
-      Error.throwWithStackTrace(error, chain);
-    }
-
-    if (kDebugMode && Command.debugErrorsThrowAlways) {
       Error.throwWithStackTrace(error, chain);
     }
 
@@ -473,15 +429,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// For command coordination/restrictions, use [isRunningSync] instead.
   ValueListenable<bool> get isRunning => _isRunningAsync;
 
-  /// Deprecated: Use [isRunning] instead.
-  /// This property will be removed in v10.0.0.
-  @Deprecated(
-    'Use isRunning instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  ValueListenable<bool> get isExecuting => isRunning;
-
   /// `ValueListenable<bool>` that tracks whether the command is currently running.
   ///
   /// **Use this for command restrictions and chaining** - notifications are
@@ -493,15 +440,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// For UI updates, use [isRunning] instead (async notifications are smoother).
   ValueListenable<bool> get isRunningSync => _isRunning;
 
-  /// Deprecated: Use [isRunningSync] instead.
-  /// This property will be removed in v10.0.0.
-  @Deprecated(
-    'Use isRunningSync instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  ValueListenable<bool> get isExecutingSync => isRunningSync;
-
   /// `ValueListenable<bool>` that changes its value on any change of the current
   /// executability state of the command. Meaning if the command can be run or not.
   /// This will issue `false` while the command runs, but also if the command
@@ -509,22 +447,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// creating the Command.
   /// its value is `!restriction.value && !isRunning.value`
   ValueListenable<bool> get canRun => _canRun;
-
-  /// Deprecated: Use [canRun] instead.
-  /// This property will be removed in v10.0.0.
-  @Deprecated(
-    'Use canRun instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  ValueListenable<bool> get canExecute => canRun;
-
-  /// `ValueListenable<CommandError>` that reflects the Error State of the command
-  /// if the wrapped function throws an error, its value is set to the error is
-  /// wrapped in an `CommandError`
-  ///
-  @Deprecated('use errors instead')
-  ValueListenable<CommandError<TParam>?> get thrownExceptions => _errors;
 
   /// `ValueListenable<CommandError>` that reflects the Error State of the command
   /// if the wrapped function throws an error, its value is set to the error is
@@ -655,7 +577,7 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// the [name] of the Command that was responsible for the error is inside
   /// the error object.
   static void Function(CommandError<dynamic> error, StackTrace stackTrace)?
-      globalExceptionHandler;
+  globalExceptionHandler;
 
   /// if no individual ErrorFilter is set when creating a Command
   /// this filter is used in case of an error
@@ -666,17 +588,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// In case you want them to be handled like any other error, meaning
   /// an ErrorFilter will decide what should happen, set this to false.
   static bool assertionsAlwaysThrow = true;
-
-  // if the function that is wrapped by the command throws an exception, it's
-  // it's sometime s not easy to understand where the execption originated,
-  // Escpecially if you used an Errrorfilter that swallows possible exceptions.
-  // by setting this to true, the Command will directly rethrow any exception
-  // so that you can get a helpfult stacktrace.
-  // works only in debug mode
-  @Deprecated(
-    'use reportAllExeceptions instead, it turned out that throwing does not help as much as expected',
-  )
-  static bool debugErrorsThrowAlways = false;
 
   /// overrides any ErrorFilter that is set for a Command and will call the global exception handler
   /// for any error that occurs in any Command of the app.
@@ -704,7 +615,8 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   static void Function(
     String? commandName,
     CommandResult<dynamic, dynamic> result,
-  )? loggingHandler;
+  )?
+  loggingHandler;
 
   static final StreamController<CommandError<dynamic>> _globalErrorStream =
       StreamController<CommandError<dynamic>>.broadcast();
@@ -777,16 +689,14 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     false,
     asyncNotification: true,
   );
-  final CustomValueNotifier<bool> _isRunning = CustomValueNotifier<bool>(
-    false,
-  );
+  final CustomValueNotifier<bool> _isRunning = CustomValueNotifier<bool>(false);
   late ValueListenable<bool> _canRun;
   late final ValueListenable<bool>? _restriction;
   final CustomValueNotifier<CommandError<TParam>?> _errors =
       CustomValueNotifier<CommandError<TParam>?>(
-    null,
-    mode: CustomNotifierMode.manual,
-  );
+        null,
+        mode: CustomNotifierMode.manual,
+      );
 
   /// Optional progress handle for commands created with WithProgress factories.
   /// Null for commands without progress tracking.
@@ -868,50 +778,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
 
     run(param);
     return _futureCompleter!.future;
-  }
-
-  /// Deprecated: Use [runAsync] instead.
-  /// This method will be removed in v10.0.0.
-  @Deprecated(
-    'Use runAsync() instead. '
-    'This will be removed in v10.0.0. '
-    'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-  )
-  Future<TResult> executeWithFuture([TParam? param]) => runAsync(param);
-
-  /// Returns a the result of one of three builders depending on the current state
-  /// of the Command. This function won't trigger a rebuild if the command changes states
-  /// so it should be used together with get_it_mixin, provider, flutter_hooks and the like.
-  @Deprecated(
-    'Use CommandResult.toWidget() instead. '
-    'This will be removed in v10.0.0.',
-  )
-  Widget toWidget({
-    required Widget Function(TResult lastResult, TParam? param) onResult,
-    Widget Function(TResult lastResult, TParam? param)? whileRunning,
-    @Deprecated(
-      'Use whileRunning instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    Widget Function(TResult lastResult, TParam? param)? whileExecuting,
-    Widget Function(Object? error, TParam? param)? onError,
-  }) {
-    if (_commandResult.value.hasError) {
-      return onError?.call(
-            _commandResult.value.error,
-            _commandResult.value.paramData,
-          ) ??
-          const SizedBox();
-    }
-    if (isRunning.value) {
-      return (whileRunning ?? whileExecuting)?.call(
-            value,
-            _commandResult.value.paramData,
-          ) ??
-          const SizedBox();
-    }
-    return onResult(value, _commandResult.value.paramData);
   }
 
   bool get _hasLocalErrorHandler =>
@@ -1079,7 +945,8 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     }
     trace = Trace(strippedFrames);
 
-    final framesBefore = _traceBeforeExecute?.frames.where(
+    final framesBefore =
+        _traceBeforeExecute?.frames.where(
           (frame) => frame.package != 'command_it',
         ) ??
         [];
@@ -1121,28 +988,17 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     void Function() action, {
     ValueListenable<bool>? restriction,
     void Function()? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    void Function()? ifRestrictedExecuteInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
-    final handler = ifRestrictedRunInstead ?? ifRestrictedExecuteInstead;
+    final handler = ifRestrictedRunInstead;
     return CommandSync<void, void>(
       funcNoParam: action,
       initialValue: null,
       restriction: restriction,
       ifRestrictedRunInstead: handler != null ? (_) => handler() : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -1182,28 +1038,16 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     void Function(TParam x) action, {
     ValueListenable<bool>? restriction,
     RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
     return CommandSync<TParam, void>(
       func: (x) => action(x),
       initialValue: null,
       restriction: restriction,
-      ifRestrictedRunInstead:
-          ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-      ifRestrictedExecuteInstead: null,
+      ifRestrictedRunInstead: ifRestrictedRunInstead,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -1246,29 +1090,18 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     required TResult initialValue,
     ValueListenable<bool>? restriction,
     void Function()? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    void Function()? ifRestrictedExecuteInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
-    final handler = ifRestrictedRunInstead ?? ifRestrictedExecuteInstead;
+    final handler = ifRestrictedRunInstead;
     return CommandSync<void, TResult>(
       funcNoParam: func,
       initialValue: initialValue,
       restriction: restriction,
       ifRestrictedRunInstead: handler != null ? (_) => handler() : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1312,29 +1145,17 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     required TResult initialValue,
     ValueListenable<bool>? restriction,
     RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
     return CommandSync<TParam, TResult>(
       func: func,
       initialValue: initialValue,
       restriction: restriction,
-      ifRestrictedRunInstead:
-          ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-      ifRestrictedExecuteInstead: null,
+      ifRestrictedRunInstead: ifRestrictedRunInstead,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1373,28 +1194,17 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     Future<void> Function() action, {
     ValueListenable<bool>? restriction,
     void Function()? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    void Function()? ifRestrictedExecuteInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
-    final handler = ifRestrictedRunInstead ?? ifRestrictedExecuteInstead;
+    final handler = ifRestrictedRunInstead;
     return CommandAsync<void, void>(
       funcNoParam: action,
       initialValue: null,
       restriction: restriction,
       ifRestrictedRunInstead: handler != null ? (_) => handler() : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -1431,28 +1241,16 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     Future<void> Function(TParam x) action, {
     ValueListenable<bool>? restriction,
     RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
     return CommandAsync<TParam, void>(
       func: action,
       initialValue: null,
       restriction: restriction,
-      ifRestrictedRunInstead:
-          ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-      ifRestrictedExecuteInstead: null,
+      ifRestrictedRunInstead: ifRestrictedRunInstead,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -1492,29 +1290,18 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     required TResult initialValue,
     ValueListenable<bool>? restriction,
     void Function()? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    void Function()? ifRestrictedExecuteInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
-    final handler = ifRestrictedRunInstead ?? ifRestrictedExecuteInstead;
+    final handler = ifRestrictedRunInstead;
     return CommandAsync<void, TResult>(
       funcNoParam: func,
       initialValue: initialValue,
       restriction: restriction,
       ifRestrictedRunInstead: handler != null ? (_) => handler() : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1554,29 +1341,17 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     required TResult initialValue,
     ValueListenable<bool>? restriction,
     RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
     return CommandAsync<TParam, TResult>(
       func: func,
       initialValue: initialValue,
       restriction: restriction,
-      ifRestrictedRunInstead:
-          ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-      ifRestrictedExecuteInstead: null,
+      ifRestrictedRunInstead: ifRestrictedRunInstead,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1618,29 +1393,18 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
     void Function()? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    void Function()? ifRestrictedExecuteInstead,
-    ErrorFilter? errorFilter = const ErrorHandlerLocal(),
+    ErrorFilter? errorFilter = const LocalErrorFilter(),
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
-    final handler = ifRestrictedRunInstead ?? ifRestrictedExecuteInstead;
+    final handler = ifRestrictedRunInstead;
     return UndoableCommand<void, void, TUndoState>(
       funcNoParam: action,
       undo: undo,
       initialValue: null,
       restriction: restriction,
       ifRestrictedRunInstead: handler != null ? (_) => handler() : null,
-      ifRestrictedExecuteInstead: null,
       undoOnExecutionFailure: undoOnExecutionFailure,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
@@ -1683,30 +1447,18 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
     RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
     return UndoableCommand<TParam, void, TUndoState>(
       func: action,
       undo: undo,
       undoOnExecutionFailure: undoOnExecutionFailure,
       initialValue: null,
       restriction: restriction,
-      ifRestrictedRunInstead:
-          ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-      ifRestrictedExecuteInstead: null,
+      ifRestrictedRunInstead: ifRestrictedRunInstead,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -1750,23 +1502,13 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
     void Function()? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    void Function()? ifRestrictedExecuteInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
-    final handler = ifRestrictedRunInstead ?? ifRestrictedExecuteInstead;
+    final handler = ifRestrictedRunInstead;
     return UndoableCommand<void, TResult, TUndoState>(
       funcNoParam: func,
       undo: undo,
@@ -1774,7 +1516,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       undoOnExecutionFailure: undoOnExecutionFailure,
       restriction: restriction,
       ifRestrictedRunInstead: handler != null ? (_) => handler() : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1818,30 +1559,18 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
     RunInsteadHandler<TParam>? ifRestrictedRunInstead,
-    @Deprecated(
-      'Use ifRestrictedRunInstead instead. '
-      'This will be removed in v10.0.0. '
-      'See BREAKING_CHANGE_EXECUTE_TO_RUN.md for migration guide.',
-    )
-    ExecuteInsteadHandler<TParam>? ifRestrictedExecuteInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     bool notifyOnlyWhenValueChanges = false,
     String? debugName,
   }) {
-    assert(
-      !(ifRestrictedRunInstead != null && ifRestrictedExecuteInstead != null),
-      'Cannot provide both ifRestrictedRunInstead and ifRestrictedExecuteInstead. Use ifRestrictedRunInstead.',
-    );
     return UndoableCommand<TParam, TResult, TUndoState>(
       func: func,
       initialValue: initialValue,
       undo: undo,
       restriction: restriction,
-      ifRestrictedRunInstead:
-          ifRestrictedRunInstead ?? ifRestrictedExecuteInstead,
-      ifRestrictedExecuteInstead: null,
+      ifRestrictedRunInstead: ifRestrictedRunInstead,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1922,7 +1651,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       initialValue: initialValue,
       restriction: restriction,
       ifRestrictedRunInstead: ifRestrictedRunInstead,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -1961,7 +1689,7 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
     Future<TResult> Function(ProgressHandle handle) func, {
     required TResult initialValue,
     ValueListenable<bool>? restriction,
-    VoidCallback? ifRestrictedRunInstead,
+    void Function()? ifRestrictedRunInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
@@ -1985,7 +1713,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       ifRestrictedRunInstead: ifRestrictedRunInstead != null
           ? (_) => ifRestrictedRunInstead()
           : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -2038,7 +1765,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       initialValue: null,
       restriction: restriction,
       ifRestrictedRunInstead: ifRestrictedRunInstead,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -2073,7 +1799,7 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   static Command<void, void> createAsyncNoParamNoResultWithProgress(
     Future<void> Function(ProgressHandle handle) action, {
     ValueListenable<bool>? restriction,
-    VoidCallback? ifRestrictedRunInstead,
+    void Function()? ifRestrictedRunInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     String? debugName,
@@ -2095,7 +1821,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       ifRestrictedRunInstead: ifRestrictedRunInstead != null
           ? (_) => ifRestrictedRunInstead()
           : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -2141,9 +1866,9 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// );
   /// ```
   static Command<TParam, TResult>
-      createUndoableWithProgress<TParam, TResult, TUndoState>(
+  createUndoableWithProgress<TParam, TResult, TUndoState>(
     Future<TResult> Function(TParam, ProgressHandle, UndoStack<TUndoState>)
-        func, {
+    func, {
     required TResult initialValue,
     required UndoFn<TUndoState, TResult> undo,
     bool undoOnExecutionFailure = true,
@@ -2160,7 +1885,9 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
 
     // Wrap the user's function to reset handle state and inject the handle
     Future<TResult> wrappedFunc(
-        TParam param, UndoStack<TUndoState> undoStack) async {
+      TParam param,
+      UndoStack<TUndoState> undoStack,
+    ) async {
       handle.reset(); // Reset progress state before each execution
       return await func(param, handle, undoStack);
     }
@@ -2172,7 +1899,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       undo: undo,
       restriction: restriction,
       ifRestrictedRunInstead: ifRestrictedRunInstead,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -2215,13 +1941,13 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// );
   /// ```
   static Command<void, TResult>
-      createUndoableNoParamWithProgress<TResult, TUndoState>(
+  createUndoableNoParamWithProgress<TResult, TUndoState>(
     Future<TResult> Function(ProgressHandle, UndoStack<TUndoState>) func, {
     required TResult initialValue,
     required UndoFn<TUndoState, TResult> undo,
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
-    VoidCallback? ifRestrictedRunInstead,
+    void Function()? ifRestrictedRunInstead,
     bool includeLastResultInCommandResults = false,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
@@ -2246,7 +1972,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       ifRestrictedRunInstead: ifRestrictedRunInstead != null
           ? (_) => ifRestrictedRunInstead()
           : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: includeLastResultInCommandResults,
       noReturnValue: false,
       errorFilter: errorFilter,
@@ -2283,9 +2008,9 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// );
   /// ```
   static Command<TParam, void>
-      createUndoableNoResultWithProgress<TParam, TUndoState>(
+  createUndoableNoResultWithProgress<TParam, TUndoState>(
     Future<void> Function(TParam, ProgressHandle, UndoStack<TUndoState>)
-        action, {
+    action, {
     required UndoFn<TUndoState, void> undo,
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
@@ -2299,7 +2024,9 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
 
     // Wrap the user's action to reset handle state and inject the handle
     Future<void> wrappedAction(
-        TParam param, UndoStack<TUndoState> undoStack) async {
+      TParam param,
+      UndoStack<TUndoState> undoStack,
+    ) async {
       handle.reset(); // Reset progress state before each execution
       return await action(param, handle, undoStack);
     }
@@ -2311,7 +2038,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       undo: undo,
       restriction: restriction,
       ifRestrictedRunInstead: ifRestrictedRunInstead,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,
@@ -2352,12 +2078,12 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
   /// );
   /// ```
   static Command<void, void>
-      createUndoableNoParamNoResultWithProgress<TUndoState>(
+  createUndoableNoParamNoResultWithProgress<TUndoState>(
     Future<void> Function(ProgressHandle, UndoStack<TUndoState>) action, {
     required UndoFn<TUndoState, void> undo,
     bool undoOnExecutionFailure = true,
     ValueListenable<bool>? restriction,
-    VoidCallback? ifRestrictedRunInstead,
+    void Function()? ifRestrictedRunInstead,
     ErrorFilter? errorFilter,
     ErrorFilterFn? errorFilterFn,
     String? debugName,
@@ -2380,7 +2106,6 @@ abstract class Command<TParam, TResult> extends CustomValueNotifier<TResult> {
       ifRestrictedRunInstead: ifRestrictedRunInstead != null
           ? (_) => ifRestrictedRunInstead()
           : null,
-      ifRestrictedExecuteInstead: null,
       includeLastResultInCommandResults: false,
       noReturnValue: true,
       errorFilter: errorFilter,

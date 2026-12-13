@@ -1,3 +1,20 @@
+[10.0.0] - 2026-12-12
+
+### Breaking: Pure Dart via `package:listen` + `command_it_flutter` split
+
+* `command_it` is now a pure-Dart package built on the official `listen` (`^1.0.1`) package and `listen_it` (`^7.0.0`), with zero Flutter SDK dependency.
+* Extracted `CommandBuilder` and `CommandResult.toWidget()` into the new `command_it_flutter` package (also re-exported by `flutter_it`).
+* Removed all previously deprecated APIs from v9 and earlier:
+  * `Command.toWidget()` (use `CommandResult.toWidget()` from `command_it_flutter`)
+  * `execute()`, `executeWithFuture()`, `isExecuting`, `isExecutingSync`, `canExecute`, `CommandResult.isExecuting`
+  * `ExecuteInsteadHandler` typedef and `ifRestrictedExecuteInstead` parameters (use `RunInsteadHandler` / `ifRestrictedRunInstead`)
+  * `thrownExceptions` (use `errors`) and `Command.debugErrorsThrowAlways` (use `Command.reportAllExceptions`)
+  * `ErrorHandlerGlobalIfNoLocal`, `ErrorHandlerLocal`, `ErrorHandlerLocalAndGlobal` (use `GlobalIfNoLocalErrorFilter`, `LocalErrorFilter`, `LocalAndGlobalErrorFilter`)
+  * Deprecated `MockCommand` aliases (`executionCount`, `lastPassedValueToExecute`, `returnValuesForNextExecute`, `queueResultsForNextExecuteCall`, `execute`, `startExecution`, `endExecutionWithData`, `endExecutionWithError`, `endExecutionNoData`)
+* **Flutter requirement:** Flutter **3.50+** (where `package:flutter/foundation.dart` re-exports `package:listen`). Apps on older Flutter versions should stay on `command_it: ^9.5.2`.
+* **Minimum Dart SDK:** `^3.10.0`.
+* **Bug fix:** `MockCommand.run()` with `includeLastResultInCommandResults: true` now preserves `errorReaction` and `stackTrace` when reconstructing error results (previously dropped them, causing a null-check crash in error forwarding).
+
 [9.5.2] - 2026-09-19
 
 * `dispose()` while a `runAsync()` is pending now completes the pending Future with the current `value` instead of `null`, which crashed for non-nullable result types. Thanks to @homeserve-lsaudon (#21).

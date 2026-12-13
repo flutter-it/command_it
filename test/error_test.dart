@@ -42,15 +42,11 @@ void main() {
     // Reset global state before each test
     Command.globalExceptionHandler = null;
     Command.reportErrorHandlerExceptionsToGlobalHandler = true;
-    // ignore: deprecated_member_use_from_same_package
-    Command.debugErrorsThrowAlways = false;
   });
 
   tearDown(() {
     // Clean up global state after each test
     Command.globalExceptionHandler = null;
-    // ignore: deprecated_member_use_from_same_package
-    Command.debugErrorsThrowAlways = false;
   });
 
   group('ErrorFilterTests', () {
@@ -58,9 +54,9 @@ void main() {
       final filter = PredicatesErrorFilter([
         (error, stacktrace) => errorFilter<Error>(error, ErrorReaction.none),
         (error, stacktrace) => errorFilter<Exception>(
-              error,
-              ErrorReaction.firstLocalThenGlobalHandler,
-            ),
+          error,
+          ErrorReaction.firstLocalThenGlobalHandler,
+        ),
       ]);
 
       expect(filter.filter(Error(), StackTrace.current), ErrorReaction.none);
@@ -102,8 +98,8 @@ void main() {
         ErrorReaction.localHandler,
       );
     });
-    test('ErrorHandlerGlobalIfNoLocal', () {
-      const filter = ErrorHandlerGlobalIfNoLocal();
+    test('GlobalIfNoLocalErrorFilter', () {
+      const filter = GlobalIfNoLocalErrorFilter();
 
       expect(
         filter.filter(Error(), StackTrace.current),
@@ -114,8 +110,8 @@ void main() {
         ErrorReaction.firstLocalThenGlobalHandler,
       );
     });
-    test('ErrorHandlerLocal', () {
-      const filter = ErrorHandlerLocal();
+    test('LocalErrorFilter', () {
+      const filter = LocalErrorFilter();
 
       expect(
         filter.filter(Error(), StackTrace.current),
@@ -126,8 +122,8 @@ void main() {
         ErrorReaction.localHandler,
       );
     });
-    test('ErrorHandlerLocalAndGlobal', () {
-      const filter = ErrorHandlerLocalAndGlobal();
+    test('LocalAndGlobalErrorFilter', () {
+      const filter = LocalAndGlobalErrorFilter();
 
       expect(
         filter.filter(Error(), StackTrace.current),
@@ -207,13 +203,10 @@ void main() {
           ]),
         );
         testCommand.errors.listen((error, _) => localHandlerCaught = error);
-        Command.globalExceptionHandler =
-            (error, _) => globalHandlerCaught = error.error;
+        Command.globalExceptionHandler = (error, _) =>
+            globalHandlerCaught = error.error;
 
-        expectLater(
-          () => testCommand.run(),
-          throwsA(isA<AssertionError>()),
-        );
+        expectLater(() => testCommand.run(), throwsA(isA<AssertionError>()));
         await Future<void>.delayed(const Duration(seconds: 1));
         expect(localHandlerCaught, null);
         expect(globalHandlerCaught, null);
@@ -232,8 +225,8 @@ void main() {
         ]),
       );
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -251,8 +244,8 @@ void main() {
         errorFilter: const TableErrorFilter({Error: ErrorReaction.none}),
       );
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(seconds: 2));
@@ -270,8 +263,8 @@ void main() {
         errorFilter: const TableErrorFilter({Exception: ErrorReaction.none}),
       );
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -293,8 +286,8 @@ void main() {
         ]),
       );
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       expectLater(() => testCommand.run(), throwsA(isA<Exception>()));
       await Future<void>.delayed(const Duration(seconds: 1));
@@ -356,9 +349,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.localAndGlobalHandler,
-              ),
+            error,
+            ErrorReaction.localAndGlobalHandler,
+          ),
         ]),
       );
       testCommand.errors.listen(
@@ -382,9 +375,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.firstLocalThenGlobalHandler,
-              ),
+            error,
+            ErrorReaction.firstLocalThenGlobalHandler,
+          ),
         ]),
       );
       Command.globalExceptionHandler = (error, _) {
@@ -405,9 +398,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.firstLocalThenGlobalHandler,
-              ),
+            error,
+            ErrorReaction.firstLocalThenGlobalHandler,
+          ),
         ]),
       );
       testCommand.errors.listen(
@@ -431,9 +424,9 @@ void main() {
         () => asyncFunctionBoolExeption(),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.firstLocalThenGlobalHandler,
-              ),
+            error,
+            ErrorReaction.firstLocalThenGlobalHandler,
+          ),
         ]),
         initialValue: true,
       );
@@ -461,9 +454,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.firstLocalThenGlobalHandler,
-              ),
+            error,
+            ErrorReaction.firstLocalThenGlobalHandler,
+          ),
         ]),
       );
       expectLater(() => testCommand.run(), throwsA(isA<AssertionError>()));
@@ -481,9 +474,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.noHandlersThrowException,
-              ),
+            error,
+            ErrorReaction.noHandlersThrowException,
+          ),
         ]),
       );
       expectLater(() => testCommand.run(), throwsA(isA<Exception>()));
@@ -500,9 +493,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.noHandlersThrowException,
-              ),
+            error,
+            ErrorReaction.noHandlersThrowException,
+          ),
         ]),
       );
       testCommand.errors.listen(
@@ -522,9 +515,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.noHandlersThrowException,
-              ),
+            error,
+            ErrorReaction.noHandlersThrowException,
+          ),
         ]),
       );
       Command.globalExceptionHandler = (error, _) {
@@ -544,9 +537,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.noHandlersThrowException,
-              ),
+            error,
+            ErrorReaction.noHandlersThrowException,
+          ),
         ]),
       );
       testCommand.errors.listen(
@@ -569,9 +562,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.throwIfNoLocalHandler,
-              ),
+            error,
+            ErrorReaction.throwIfNoLocalHandler,
+          ),
         ]),
       );
       testCommand.errors.listen(
@@ -594,9 +587,9 @@ void main() {
         () => asyncFunction1(TestType.exception),
         errorFilter: PredicatesErrorFilter([
           (error, stacktrace) => errorFilter<Exception>(
-                error,
-                ErrorReaction.throwIfNoLocalHandler,
-              ),
+            error,
+            ErrorReaction.throwIfNoLocalHandler,
+          ),
         ]),
       );
       Command.globalExceptionHandler = (error, _) {
@@ -610,52 +603,6 @@ void main() {
     });
   });
   group('force throw', () {
-    test('throws exception', () async {
-      // ignore: deprecated_member_use_from_same_package
-      Command.debugErrorsThrowAlways = true;
-      Object? globalHandlerCaught;
-      Object? localHandlerCaught;
-
-      final testCommand = Command.createAsyncNoParamNoResult(
-        () => asyncFunction1(TestType.exception),
-        errorFilter: PredicatesErrorFilter([
-          (error, stacktrace) =>
-              errorFilter<Exception>(error, ErrorReaction.none),
-        ]),
-      );
-      testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
-
-      expectLater(() => testCommand.run(), throwsA(isA<Exception>()));
-      await Future<void>.delayed(const Duration(seconds: 1));
-
-      expect(localHandlerCaught, null);
-      expect(globalHandlerCaught, null);
-    });
-    test('throws exception global handler', () async {
-      // ignore: deprecated_member_use_from_same_package
-      Command.debugErrorsThrowAlways = true;
-      Object? globalHandlerCaught;
-      Object? localHandlerCaught;
-
-      final testCommand = Command.createAsyncNoParamNoResult(
-        () => asyncFunction1(TestType.exception),
-        errorFilter: PredicatesErrorFilter([
-          (error, stacktrace) =>
-              errorFilter<Exception>(error, ErrorReaction.globalHandler),
-        ]),
-      );
-      testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
-
-      expectLater(() => testCommand.run(), throwsA(isA<Exception>()));
-      await Future<void>.delayed(const Duration(seconds: 1));
-
-      expect(localHandlerCaught, null);
-      expect(globalHandlerCaught, null);
-    });
     test('localHandler throws', () async {
       Object? globalHandlerCaught;
       Object? localHandlerCaught;
@@ -681,9 +628,9 @@ void main() {
       expect(globalHandlerCaught, isA<StateError>());
     });
 
-    test('ErrorHandlerLocalAndGlobal constructor', () {
+    test('LocalAndGlobalErrorFilter constructor', () {
       // Test that the constructor works and filter returns correct reaction
-      const filter = ErrorHandlerLocalAndGlobal();
+      const filter = LocalAndGlobalErrorFilter();
       final reaction = filter.filter(Exception('test'), StackTrace.current);
       expect(reaction, ErrorReaction.localAndGlobalHandler);
     });
@@ -695,8 +642,10 @@ void main() {
         StateError: ErrorReaction.globalHandler,
       });
       expect(filter, isNotNull);
-      expect(filter.filter(Exception('test'), StackTrace.current),
-          ErrorReaction.localHandler);
+      expect(
+        filter.filter(Exception('test'), StackTrace.current),
+        ErrorReaction.localHandler,
+      );
     });
   });
 

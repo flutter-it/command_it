@@ -2,8 +2,7 @@
 
 import 'package:command_it/command_it.dart';
 import 'package:fake_async/fake_async.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:test/test.dart';
 
 /// An object that can assist in representing the current state of Command while
 /// testing different valueListenable of a Command. Basically a [List] with
@@ -399,11 +398,7 @@ void main() {
       setupCollectors(command);
 
       // Ensure command is not executing already.
-      expect(
-        command.isRunning.value,
-        false,
-        reason: 'IsExecuting before true',
-      );
+      expect(command.isRunning.value, false, reason: 'IsExecuting before true');
 
       // Execute command.
       fakeAsync((async) {
@@ -482,11 +477,7 @@ void main() {
       setupCollectors(command);
 
       // Ensure command is not executing already.
-      expect(
-        command.isRunning.value,
-        false,
-        reason: 'IsExecuting before true',
-      );
+      expect(command.isRunning.value, false, reason: 'IsExecuting before true');
 
       fakeAsync((async) {
         // Execute command.
@@ -526,11 +517,7 @@ void main() {
       setupCollectors(command);
 
       // Ensure command is not executing already.
-      expect(
-        command.isRunning.value,
-        false,
-        reason: 'IsExecuting before true',
-      );
+      expect(command.isRunning.value, false, reason: 'IsExecuting before true');
 
       fakeAsync((async) {
         // Execute command.
@@ -608,11 +595,7 @@ void main() {
 
       setupCollectors(command);
 
-      expect(
-        command.isRunning.value,
-        false,
-        reason: 'IsExecuting before true',
-      );
+      expect(command.isRunning.value, false, reason: 'IsExecuting before true');
 
       expect(command.value, 'Initial Value');
 
@@ -642,11 +625,7 @@ void main() {
 
       setupCollectors(command);
 
-      expect(
-        command.isRunning.value,
-        false,
-        reason: 'IsExecuting before true',
-      );
+      expect(command.isRunning.value, false, reason: 'IsExecuting before true');
 
       command.run('Done');
 
@@ -659,24 +638,18 @@ void main() {
       expect(executionCount, 2);
 
       // Verify all the necessary collectors
-      expect(
-          canExecuteCollector.values,
-          [
-            false,
-            true,
-            false,
-            true,
-          ],
-          reason: 'CanExecute order is wrong');
-      expect(
-          isExecutingCollector.values,
-          [
-            true,
-            false,
-            true,
-            false,
-          ],
-          reason: 'IsExecuting order is wrong.');
+      expect(canExecuteCollector.values, [
+        false,
+        true,
+        false,
+        true,
+      ], reason: 'CanExecute order is wrong');
+      expect(isExecutingCollector.values, [
+        true,
+        false,
+        true,
+        false,
+      ], reason: 'IsExecuting order is wrong.');
       expect(pureResultCollector.values, ['Done', 'Done2']);
       expect(cmdResultCollector.values, [
         const CommandResult<String, String>('Done', null, null, true),
@@ -719,24 +692,18 @@ void main() {
         expect(executionCount, 2);
 
         // Verify all the necessary collectors
-        expect(
-            canExecuteCollector.values,
-            [
-              false,
-              true,
-              false,
-              true,
-            ],
-            reason: 'CanExecute order is wrong');
-        expect(
-            isExecutingCollector.values,
-            [
-              true,
-              false,
-              true,
-              false,
-            ],
-            reason: 'IsExecuting order is wrong.');
+        expect(canExecuteCollector.values, [
+          false,
+          true,
+          false,
+          true,
+        ], reason: 'CanExecute order is wrong');
+        expect(isExecutingCollector.values, [
+          true,
+          false,
+          true,
+          false,
+        ], reason: 'IsExecuting order is wrong.');
         expect(pureResultCollector.values, ['Done', 'Done2']);
         expect(cmdResultCollector.values, [
           const CommandResult<String, String>(
@@ -762,7 +729,7 @@ void main() {
         final command = Command.createAsync<String, String>(
           slowAsyncFunctionFail,
           initialValue: 'Initial Value',
-          errorFilter: const ErrorHandlerGlobalIfNoLocal(),
+          errorFilter: const GlobalIfNoLocalErrorFilter(),
         );
 
         setupCollectors(command);
@@ -870,7 +837,7 @@ void main() {
       expect(isExecutingCollector.values, isNotEmpty);
 
       /// set default back to standard
-      Command.errorFilterDefault = const ErrorHandlerGlobalIfNoLocal();
+      Command.errorFilterDefault = const GlobalIfNoLocalErrorFilter();
     });
 
     test('Test excecuteWithFuture', () async {
@@ -987,9 +954,9 @@ void main() {
         int executionCount = 0;
         final Command commandForNotificationTest =
             Command.createAsync<String, String>((s) async {
-          executionCount++;
-          return slowAsyncFunction(s);
-        }, initialValue: 'Initial Value');
+              executionCount++;
+              return slowAsyncFunction(s);
+            }, initialValue: 'Initial Value');
         setupCollectors(commandForNotificationTest);
         expect(
           commandForNotificationTest.isRunning.value,
@@ -1033,9 +1000,9 @@ void main() {
       int executionCount = 0;
       final Command commandForNotificationTest =
           Command.createAsync<String, String>((s) async {
-        executionCount++;
-        return slowAsyncFunction(s);
-      }, initialValue: 'Initial Value');
+            executionCount++;
+            return slowAsyncFunction(s);
+          }, initialValue: 'Initial Value');
       setupCollectors(commandForNotificationTest);
       expect(
         commandForNotificationTest.isRunning.value,
@@ -1076,13 +1043,13 @@ void main() {
       int executionCount = 0;
       final Command commandForNotificationTest =
           Command.createAsync<String, String>(
-        (s) async {
-          executionCount++;
-          return slowAsyncFunction(s);
-        },
-        initialValue: 'Initial Value',
-        notifyOnlyWhenValueChanges: true,
-      );
+            (s) async {
+              executionCount++;
+              return slowAsyncFunction(s);
+            },
+            initialValue: 'Initial Value',
+            notifyOnlyWhenValueChanges: true,
+          );
       setupCollectors(commandForNotificationTest);
       expect(
         commandForNotificationTest.isRunning.value,
@@ -1124,14 +1091,14 @@ void main() {
       int executionCount = 0;
       final Command commandForNotificationTest =
           Command.createAsync<String, String>(
-        (s) async {
-          executionCount++;
-          return slowAsyncFunction(s);
-        },
-        initialValue: 'Initial Value',
-        // ignore: avoid_redundant_argument_values
-        notifyOnlyWhenValueChanges: false,
-      );
+            (s) async {
+              executionCount++;
+              return slowAsyncFunction(s);
+            },
+            initialValue: 'Initial Value',
+            // ignore: avoid_redundant_argument_values
+            notifyOnlyWhenValueChanges: false,
+          );
       setupCollectors(commandForNotificationTest);
       expect(
         commandForNotificationTest.isRunning.value,
@@ -1170,316 +1137,6 @@ void main() {
     });
   });
 
-  group('Test Command Builder', () {
-    testWidgets('Test Command Builder', (WidgetTester tester) async {
-      final testCommand = Command.createAsyncNoParam<String>(() async {
-        await Future<void>.delayed(const Duration(seconds: 2));
-        print('Command is called');
-        return 'New Value';
-      }, initialValue: 'Initial Value');
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: CommandBuilder<void, String>(
-                command: testCommand,
-                onData: (context, value, _) {
-                  return Text(value);
-                },
-                whileRunning: (_, __, ___) {
-                  return const Text('Is Executing');
-                },
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(Text), findsOneWidget);
-      expect(find.widgetWithText(Center, 'Initial Value'), findsOneWidget);
-      testCommand();
-      await tester.pump(const Duration(milliseconds: 500));
-      // By now circular progress indicator should be visible.
-      expect(find.widgetWithText(Center, 'Initial Value'), findsNothing);
-      expect(find.widgetWithText(Center, 'Is Executing'), findsOneWidget);
-      // Wait for command to finish async execution.
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.widgetWithText(Center, 'Is Executing'), findsNothing);
-      expect(find.widgetWithText(Center, 'New Value'), findsOneWidget);
-    });
-
-    testWidgets('Test Command Builder On error', (WidgetTester tester) async {
-      final testCommand = Command.createAsyncNoParam<String>(() async {
-        await Future<void>.delayed(const Duration(seconds: 2));
-        throw CustomException('Exception From Command');
-      }, initialValue: 'Initial Value')
-        ..errors.listen((error, _) {
-          print('Error: $error');
-        });
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Center(
-              child: CommandBuilder<void, String>(
-                command: testCommand,
-                onData: (context, value, _) {
-                  return Text(value);
-                },
-                whileRunning: (_, __, ___) {
-                  return const Text('Is Executing');
-                },
-                onError: (_, error, __, ___) {
-                  if (error is CustomException) {
-                    return Text(error.message);
-                  }
-                  return const Text('Unknown Exception Occurred');
-                },
-              ),
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(Text), findsOneWidget);
-      expect(find.widgetWithText(Center, 'Initial Value'), findsOneWidget);
-      testCommand();
-      await tester.pump(const Duration(milliseconds: 500));
-      // By now circular progress indicator should be visible.
-      expect(find.widgetWithText(Center, 'Initial Value'), findsNothing);
-      expect(find.widgetWithText(Center, 'Is Executing'), findsOneWidget);
-      // Wait for command to finish async execution.
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.widgetWithText(Center, 'Is Executing'), findsNothing);
-      expect(
-        find.widgetWithText(Center, 'Exception From Command'),
-        findsOneWidget,
-      );
-    });
-    testWidgets('Test toWidget with Data', (WidgetTester tester) async {
-      final testCommand = Command.createAsyncNoParam<String>(() async {
-        await Future<void>.delayed(const Duration(seconds: 2));
-        return 'New Value';
-      }, initialValue: 'Initial Value');
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ValueListenableBuilder<CommandResult>(
-              valueListenable: testCommand.results,
-              builder: (_, context, __) {
-                return Center(
-                  child: testCommand.toWidget(
-                    onResult: (value, _) {
-                      return Text(value);
-                    },
-                    whileRunning: (_, __) {
-                      return const Text('Is Executing');
-                    },
-                    onError: (error, __) {
-                      if (error is CustomException) {
-                        return Text(error.message);
-                      }
-                      return const Text('Unknown Exception Occurred');
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(Text), findsOneWidget);
-      expect(find.widgetWithText(Center, 'Initial Value'), findsOneWidget);
-      testCommand();
-      await tester.pump(const Duration(milliseconds: 500));
-      // By now circular progress indicator should be visible.
-      expect(find.widgetWithText(Center, 'Initial Value'), findsNothing);
-      expect(find.widgetWithText(Center, 'Is Executing'), findsOneWidget);
-      // Wait for command to finish async execution.
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.widgetWithText(Center, 'Is Executing'), findsNothing);
-      expect(find.widgetWithText(Center, 'New Value'), findsOneWidget);
-    });
-
-    testWidgets('Test toWidget with Error', (WidgetTester tester) async {
-      final testCommand = Command.createAsyncNoParam<String>(() async {
-        await Future<void>.delayed(const Duration(seconds: 2));
-        throw CustomException('Exception From Command');
-      }, initialValue: 'Initial Value')
-        ..errors.listen((error, _) {
-          print('Error: $error');
-        });
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ValueListenableBuilder<CommandResult>(
-              valueListenable: testCommand.results,
-              builder: (_, context, __) {
-                return Center(
-                  child: testCommand.toWidget(
-                    onResult: (value, _) {
-                      return Text(value);
-                    },
-                    whileRunning: (_, __) {
-                      return const Text('Is Executing');
-                    },
-                    onError: (error, __) {
-                      if (error is CustomException) {
-                        return Text(error.message);
-                      }
-                      return const Text('Unknown Exception Occurred');
-                    },
-                  ),
-                );
-              },
-            ),
-          ),
-        ),
-      );
-
-      expect(find.byType(Text), findsOneWidget);
-      expect(find.widgetWithText(Center, 'Initial Value'), findsOneWidget);
-      testCommand();
-      await tester.pump(const Duration(milliseconds: 500));
-      // By now circular progress indicator should be visible.
-      expect(find.widgetWithText(Center, 'Initial Value'), findsNothing);
-      expect(find.widgetWithText(Center, 'Is Executing'), findsOneWidget);
-      // Wait for command to finish async execution.
-      await tester.pump(const Duration(milliseconds: 1500));
-      expect(find.widgetWithText(Center, 'Is Executing'), findsNothing);
-      expect(
-        find.widgetWithText(Center, 'Exception From Command'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('Test CommandBuilder with onSuccess',
-        (WidgetTester tester) async {
-      final testCommand = Command.createAsyncNoParamNoResult(() async {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CommandBuilder<void, void>(
-              command: testCommand,
-              onSuccess: (context, _) => const Text('Success!'),
-            ),
-          ),
-        ),
-      );
-
-      testCommand.run();
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Success!'), findsOneWidget);
-    });
-
-    testWidgets('Test CommandBuilder with runCommandOnFirstBuild=false',
-        (WidgetTester tester) async {
-      var executionCount = 0;
-      final testCommand = Command.createAsyncNoParamNoResult(() async {
-        executionCount++;
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CommandBuilder<void, void>(
-              command: testCommand,
-              runCommandOnFirstBuild: false, // Should not run
-              onSuccess: (context, _) => const Text('Success!'),
-              whileRunning: (context, _, __) => const Text('Loading'),
-            ),
-          ),
-        ),
-      );
-
-      await tester.pump();
-
-      // Command should not have executed
-      expect(executionCount, 0);
-      expect(find.text('Loading'), findsNothing);
-    });
-
-    testWidgets(
-        'Test CommandBuilder with runCommandOnFirstBuild=true (no param)',
-        (WidgetTester tester) async {
-      var executionCount = 0;
-      final testCommand = Command.createAsyncNoParamNoResult(() async {
-        executionCount++;
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      });
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CommandBuilder<void, void>(
-              command: testCommand,
-              runCommandOnFirstBuild: true,
-              onSuccess: (context, _) => const Text('Success!'),
-              whileRunning: (context, _, __) => const Text('Loading'),
-            ),
-          ),
-        ),
-      );
-
-      // Pump to allow initState to run and command to start
-      await tester.pump(const Duration(milliseconds: 10));
-
-      // Command should have executed once
-      expect(executionCount, 1);
-      expect(find.text('Loading'), findsOneWidget);
-
-      // Wait for command to complete
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Success!'), findsOneWidget);
-      expect(executionCount, 1); // Should still be 1 (not run again)
-    });
-
-    testWidgets(
-        'Test CommandBuilder with runCommandOnFirstBuild=true and initialParam',
-        (WidgetTester tester) async {
-      String? receivedParam;
-      final testCommand = Command.createAsync<String, String>(
-        (param) async {
-          receivedParam = param;
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-          return 'Result: $param';
-        },
-        initialValue: '', // Named parameter
-      );
-
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: CommandBuilder<String, String>(
-              command: testCommand,
-              runCommandOnFirstBuild: true,
-              initialParam: 'test-param',
-              onData: (context, data, _) => Text(data),
-              whileRunning: (context, _, __) => const Text('Loading'),
-            ),
-          ),
-        ),
-      );
-
-      // Pump to allow initState to run and command to start
-      await tester.pump(const Duration(milliseconds: 10));
-
-      // Command should have been called with the param
-      expect(receivedParam, 'test-param');
-      expect(find.text('Loading'), findsOneWidget);
-
-      // Wait for command to complete
-      await tester.pump(const Duration(milliseconds: 200));
-
-      expect(find.text('Result: test-param'), findsOneWidget);
-    });
-  });
   group('UndoableCommand', () {
     test(
       'Execute simple async function with no Parameter no Result that throws',
@@ -1719,8 +1376,10 @@ void main() {
         stackTrace: StackTrace.current,
         errorReaction: ErrorReaction.localHandler,
       );
-      expect(errorWithoutOriginal.toString(),
-          isNot(contains('Error handler exeption')));
+      expect(
+        errorWithoutOriginal.toString(),
+        isNot(contains('Error handler exeption')),
+      );
       expect(errorWithoutOriginal.toString(), contains('Simple error'));
     });
     test('Test MockCommand - execute', () {
@@ -1733,7 +1392,7 @@ void main() {
       expect(mockCommand.canRun.value, true);
       setupCollectors(mockCommand);
 
-      mockCommand.queueResultsForNextExecuteCall([
+      mockCommand.queueResultsForNextRunCall([
         const CommandResult<void, String>.data(null, 'param'),
       ]);
       mockCommand.run();
@@ -1751,7 +1410,7 @@ void main() {
       expect(mockCommand.canRun.value, true);
       setupCollectors(mockCommand);
 
-      mockCommand.startExecution('Start');
+      mockCommand.startRun('Start');
 
       // verify collectors
       expect(cmdResultCollector.values, [
@@ -1761,7 +1420,7 @@ void main() {
       // expect(isExecutingCollector.values, [true, false]);
     });
 
-    test('Test MockCommand - endExecutionWithData', () {
+    test('Test MockCommand - endRunWithData', () {
       final mockCommand = MockCommand<String, String>(
         initialValue: 'Initial Value',
         restriction: ValueNotifier<bool>(false),
@@ -1771,7 +1430,7 @@ void main() {
       expect(mockCommand.canRun.value, true);
       setupCollectors(mockCommand);
 
-      mockCommand.endExecutionWithData('end_data');
+      mockCommand.endRunWithData('end_data');
 
       // verify collectors
       expect(cmdResultCollector.values, [
@@ -1781,7 +1440,7 @@ void main() {
       // The pureresultCollector contins two values because, in the
       // initialization logic of mock command, there is a listener added to
       // commandresutls notifier which reassigns the value to the value field of
-      // the notifier. Additionally in the [endExecutionWithData] there is an
+      // the notifier. Additionally in the [endRunWithData] there is an
       // assignment to the value which notifies the listeners. This brings the
       // results twice, when the valuenotifier is allowed to notify even if the
       // value hasn't changed.
@@ -1790,7 +1449,7 @@ void main() {
       // expect(pureResultCollector.values, ['end_data']);
       expect(pureResultCollector.values, ['end_data', 'end_data']);
     });
-    test('Test MockCommand - endExecutionNoData', () {
+    test('Test MockCommand - endRunNoData', () {
       final mockCommand = MockCommand<String, String>(
         initialValue: 'Initial Value',
         restriction: ValueNotifier<bool>(false),
@@ -1800,7 +1459,7 @@ void main() {
       expect(mockCommand.canRun.value, true);
       setupCollectors(mockCommand);
 
-      mockCommand.endExecutionNoData();
+      mockCommand.endRunNoData();
 
       // verify collectors
       expect(cmdResultCollector.values, [
@@ -1809,7 +1468,7 @@ void main() {
       expect(pureResultCollector.values, isNull);
       // expect(isExecutingCollector.values, [true, false]);
     });
-    test('Test MockCommand - endExecutionWithError', () {
+    test('Test MockCommand - endRunWithError', () {
       final mockCommand = MockCommand<String, String>(
         initialValue: 'Initial Value',
         restriction: ValueNotifier<bool>(false),
@@ -1819,7 +1478,7 @@ void main() {
       expect(mockCommand.canRun.value, true);
       setupCollectors(mockCommand);
 
-      mockCommand.endExecutionWithError('Test Mock Error');
+      mockCommand.endRunWithError('Test Mock Error');
 
       // verify collectors
       expect(
@@ -1843,7 +1502,7 @@ void main() {
       mockCommand.run('test');
 
       expect(restrictedCallbackCalled, true);
-      expect(mockCommand.executionCount, 0); // Should not have executed
+      expect(mockCommand.runCount, 0); // Should not have executed
 
       mockCommand.dispose();
     });
@@ -1853,20 +1512,31 @@ void main() {
         initialValue: 'last value',
         includeLastResultInCommandResults: true,
       );
+      final stack = StackTrace.current;
+      final receivedErrors = <CommandError<void>?>[];
+      mockCommand.errors.listen((e, _) => receivedErrors.add(e));
 
-      mockCommand.queueResultsForNextExecuteCall([
+      mockCommand.queueResultsForNextRunCall([
         CommandResult<void, String>.error(
           null,
           Exception('test'),
-          ErrorReaction.none,
-          null,
+          ErrorReaction.localHandler,
+          stack,
         ),
       ]);
 
       mockCommand.run();
 
-      // Should include last result when error occurs
+      // Should include last result AND preserve errorReaction + stackTrace
       expect(mockCommand.results.value.data, 'last value');
+      expect(
+        mockCommand.results.value.errorReaction,
+        ErrorReaction.localHandler,
+      );
+      expect(mockCommand.results.value.stackTrace, same(stack));
+      expect(receivedErrors.length, 1);
+      expect(receivedErrors.single?.error, isA<Exception>());
+      expect(receivedErrors.single?.stackTrace, same(stack));
 
       mockCommand.dispose();
     });
@@ -1888,14 +1558,12 @@ void main() {
     });
 
     test('Test MockCommand - no values queued prints message', () {
-      final mockCommand = MockCommand<void, String>(
-        initialValue: 'initial',
-      );
+      final mockCommand = MockCommand<void, String>(initialValue: 'initial');
 
       // Execute without queueing values should print message
       mockCommand.run();
 
-      expect(mockCommand.executionCount, 1);
+      expect(mockCommand.runCount, 1);
 
       mockCommand.dispose();
     });
@@ -1911,28 +1579,28 @@ void main() {
         name: 'TestMock',
       );
 
-      mockCommand.endExecutionWithData('data');
+      mockCommand.endRunWithData('data');
       expect(logMessages.contains('TestMock'), true);
 
       logMessages.clear();
-      mockCommand.endExecutionWithError('error');
+      mockCommand.endRunWithError('error');
       expect(logMessages.contains('TestMock'), true);
 
       logMessages.clear();
-      mockCommand.endExecutionNoData();
+      mockCommand.endRunNoData();
       expect(logMessages.contains('TestMock'), true);
 
       Command.loggingHandler = null;
       mockCommand.dispose();
     });
 
-    test('Test MockCommand - queueResultsForNextExecuteCall', () {
+    test('Test MockCommand - queueResultsForNextRunCall', () {
       final mockCommand = MockCommand<String, String>(
         initialValue: 'Initial Value',
         restriction: ValueNotifier<bool>(false),
         name: 'MockingJay',
       );
-      mockCommand.queueResultsForNextExecuteCall([
+      mockCommand.queueResultsForNextRunCall([
         const CommandResult<String, String>('Param', null, null, true),
         const CommandResult<String, String>('Param', 'Result', null, false),
       ]);
@@ -1983,7 +1651,11 @@ void main() {
       expect(cmdResultCollector.values, [
         const CommandResult<String, String>('Test Param', null, null, true),
         const CommandResult<String, String>(
-            'Test Param', 'New Result', null, false),
+          'Test Param',
+          'New Result',
+          null,
+          false,
+        ),
       ]);
       expect(mockCommand.value, 'New Result');
       expect(mockCommand.isRunning.value, false);
@@ -2098,13 +1770,10 @@ void main() {
 
   group('ExecuteWithFuture Edge Cases', () {
     test('executeWithFuture called twice returns same future', () async {
-      final command = Command.createAsyncNoParam<String>(
-        () async {
-          await Future<void>.delayed(const Duration(milliseconds: 100));
-          return 'result';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParam<String>(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+        return 'result';
+      }, initialValue: '');
 
       final future1 = command.runAsync();
       final future2 = command.runAsync(); // Should return same future
@@ -2117,13 +1786,10 @@ void main() {
     });
 
     test('Dispose while future is pending completes it', () async {
-      final command = Command.createAsyncNoParam<String?>(
-        () async {
-          await Future<void>.delayed(const Duration(milliseconds: 200));
-          return 'result';
-        },
-        initialValue: null,
-      );
+      final command = Command.createAsyncNoParam<String?>(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        return 'result';
+      }, initialValue: null);
 
       final future = command.runAsync();
 
@@ -2136,26 +1802,25 @@ void main() {
       expect(result, null);
     });
 
-    test('Dispose while future is pending completes it with current value',
-        () async {
-      final command = Command.createAsyncNoParam<String>(
-        () async {
+    test(
+      'Dispose while future is pending completes it with current value',
+      () async {
+        final command = Command.createAsyncNoParam<String>(() async {
           await Future<void>.delayed(const Duration(milliseconds: 200));
           return 'result';
-        },
-        initialValue: 'initial',
-      );
+        }, initialValue: 'initial');
 
-      final future = command.runAsync();
+        final future = command.runAsync();
 
-      // Dispose before execution completes
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      command.dispose();
+        // Dispose before execution completes
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        command.dispose();
 
-      // Future should complete with the current value (non-nullable type)
-      final result = await future;
-      expect(result, 'initial');
-    });
+        // Future should complete with the current value (non-nullable type)
+        final result = await future;
+        expect(result, 'initial');
+      },
+    );
   });
 
   group('Missing parameter assert', () {
@@ -2218,7 +1883,7 @@ void main() {
         () async {
           throw Exception('test exception');
         },
-        errorFilter: const ErrorHandlerLocal(), // Should only go to local
+        errorFilter: const LocalErrorFilter(), // Should only go to local
       );
 
       command.errors.listen((err, _) {
@@ -2235,13 +1900,10 @@ void main() {
     });
 
     test('isExecutingSync property', () async {
-      final command = Command.createAsyncNoParam<String>(
-        () async {
-          await Future<void>.delayed(const Duration(milliseconds: 50));
-          return 'done';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParam<String>(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        return 'done';
+      }, initialValue: '');
 
       expect(command.isRunningSync.value, false);
 
@@ -2255,15 +1917,12 @@ void main() {
       command.dispose();
     });
 
-    test('Deprecated thrownExceptions property', () async {
-      final command = Command.createAsyncNoParamNoResult(
-        () async {
-          throw Exception('test error');
-        },
-      );
+    test('errors property', () async {
+      final command = Command.createAsyncNoParamNoResult(() async {
+        throw Exception('test error');
+      });
 
       Object? caughtError;
-      // ignore: deprecated_member_use
       command.errors.listen((err, _) {
         if (err != null) caughtError = err.error;
       });
@@ -2277,11 +1936,9 @@ void main() {
     });
 
     test('errorsDynamic property', () async {
-      final command = Command.createAsyncNoParamNoResult(
-        () async {
-          throw Exception('dynamic error');
-        },
-      );
+      final command = Command.createAsyncNoParamNoResult(() async {
+        throw Exception('dynamic error');
+      });
 
       Object? caughtError;
       command.errorsDynamic.listen((err, _) {
@@ -2297,11 +1954,9 @@ void main() {
     });
 
     test('clearErrors() method', () async {
-      final command = Command.createAsyncNoParamNoResult(
-        () async {
-          throw Exception('error to clear');
-        },
-      );
+      final command = Command.createAsyncNoParamNoResult(() async {
+        throw Exception('error to clear');
+      });
 
       final errorCollector = <CommandError<void>?>[];
       command.errors.listen((err, _) => errorCollector.add(err));
@@ -2329,10 +1984,7 @@ void main() {
         // Simple action
       });
 
-      expect(
-        () => command.isRunning,
-        throwsA(isA<AssertionError>()),
-      );
+      expect(() => command.isRunning, throwsA(isA<AssertionError>()));
 
       command.dispose();
     });
@@ -2344,10 +1996,7 @@ void main() {
       );
 
       // This should trigger the null assertion with message about null value
-      expect(
-        () => command.run(null),
-        throwsA(isA<AssertionError>()),
-      );
+      expect(() => command.run(null), throwsA(isA<AssertionError>()));
 
       command.dispose();
     });
@@ -2355,13 +2004,10 @@ void main() {
     test('Sync command executes immediately without isExecuting state', () {
       int executionCount = 0;
 
-      final command = Command.createSyncNoParam<int>(
-        () {
-          executionCount++;
-          return executionCount;
-        },
-        initialValue: 0,
-      );
+      final command = Command.createSyncNoParam<int>(() {
+        executionCount++;
+        return executionCount;
+      }, initialValue: 0);
 
       setupCollectors(command);
 
@@ -2391,14 +2037,11 @@ void main() {
       Command.useChainCapture = true;
       int executionCount = 0;
 
-      final command = Command.createAsyncNoParam<String>(
-        () async {
-          executionCount++;
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          return 'result-$executionCount';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParam<String>(() async {
+        executionCount++;
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return 'result-$executionCount';
+      }, initialValue: '');
 
       setupCollectors(command);
 
@@ -2416,13 +2059,10 @@ void main() {
       Command.useChainCapture = true;
       Object? capturedError;
 
-      final command = Command.createAsyncNoParam<String>(
-        () async {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          throw CustomException('Chain.capture error');
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParam<String>(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        throw CustomException('Chain.capture error');
+      }, initialValue: '');
 
       setupCollectors(command);
       command.errors.listen((err, _) {
@@ -2442,14 +2082,11 @@ void main() {
       Command.useChainCapture = true;
       final capturedParams = <String>[];
 
-      final command = Command.createAsync<String, String>(
-        (param) async {
-          capturedParams.add(param);
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          return 'processed-$param';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsync<String, String>((param) async {
+        capturedParams.add(param);
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return 'processed-$param';
+      }, initialValue: '');
 
       setupCollectors(command);
 
@@ -2468,13 +2105,10 @@ void main() {
       Object? capturedError;
       StackTrace? capturedStackTrace;
 
-      final command = Command.createAsync<String, String>(
-        (param) async {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          throw CustomException('Error for: $param');
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsync<String, String>((param) async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        throw CustomException('Error for: $param');
+      }, initialValue: '');
 
       setupCollectors(command);
       command.errors.listen((err, _) {
@@ -2489,7 +2123,9 @@ void main() {
 
       expect(capturedError, isA<CustomException>());
       expect(
-          (capturedError as CustomException).message, 'Error for: error-test');
+        (capturedError as CustomException).message,
+        'Error for: error-test',
+      );
       expect(capturedStackTrace, isNotNull);
 
       command.dispose();
@@ -2499,13 +2135,10 @@ void main() {
       // Verify Chain.capture is off by default
       expect(Command.useChainCapture, false);
 
-      final command = Command.createAsyncNoParam<String>(
-        () async {
-          await Future<void>.delayed(const Duration(milliseconds: 10));
-          return 'no-chain-capture';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParam<String>(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return 'no-chain-capture';
+      }, initialValue: '');
 
       setupCollectors(command);
 
@@ -2522,13 +2155,10 @@ void main() {
       Command.useChainCapture = true;
       int errorHandlerCalls = 0;
 
-      final command = Command.createAsyncNoParam<String>(
-        () async {
-          // This should complete normally
-          return 'completed';
-        },
-        initialValue: '',
-      );
+      final command = Command.createAsyncNoParam<String>(() async {
+        // This should complete normally
+        return 'completed';
+      }, initialValue: '');
 
       command.errors.listen((err, _) {
         if (err != null) errorHandlerCalls++;

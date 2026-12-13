@@ -38,8 +38,7 @@ enum ErrorReaction {
   /// the default error filter handler of the Command class will be called to
   /// determine the error reaction. The default error filter is
   /// not allowed to return this value.
-  defaulErrorFilter(false),
-  ;
+  defaulErrorFilter(false);
 
   final bool shouldCallLocalHandler;
 
@@ -90,21 +89,6 @@ class LocalAndGlobalErrorFilter implements ErrorFilter {
   }
 }
 
-/// @nodoc
-/// Deprecated: Use [GlobalIfNoLocalErrorFilter] instead.
-/// Will be removed in v10.0.0
-@Deprecated(
-  'Use GlobalIfNoLocalErrorFilter instead. '
-  'Will be removed in v10.0.0',
-)
-class ErrorHandlerGlobalIfNoLocal implements ErrorFilter {
-  const ErrorHandlerGlobalIfNoLocal();
-  @override
-  ErrorReaction filter(Object error, StackTrace stackTrace) {
-    return ErrorReaction.firstLocalThenGlobalHandler;
-  }
-}
-
 /// Error filter that routes errors only to the global handler.
 /// Use this when you want all errors to go to the global handler,
 /// regardless of whether there are local listeners.
@@ -113,36 +97,6 @@ class GlobalErrorFilter implements ErrorFilter {
   @override
   ErrorReaction filter(Object error, StackTrace stackTrace) {
     return ErrorReaction.globalHandler;
-  }
-}
-
-/// @nodoc
-/// Deprecated: Use [LocalErrorFilter] instead.
-/// Will be removed in v10.0.0
-@Deprecated(
-  'Use LocalErrorFilter instead. '
-  'Will be removed in v10.0.0',
-)
-class ErrorHandlerLocal implements ErrorFilter {
-  const ErrorHandlerLocal();
-  @override
-  ErrorReaction filter(Object error, StackTrace stackTrace) {
-    return ErrorReaction.localHandler;
-  }
-}
-
-/// @nodoc
-/// Deprecated: Use [LocalAndGlobalErrorFilter] instead.
-/// Will be removed in v10.0.0
-@Deprecated(
-  'Use LocalAndGlobalErrorFilter instead. '
-  'Will be removed in v10.0.0',
-)
-class ErrorHandlerLocalAndGlobal implements ErrorFilter {
-  const ErrorHandlerLocalAndGlobal();
-  @override
-  ErrorReaction filter(Object error, StackTrace stackTrace) {
-    return ErrorReaction.localAndGlobalHandler;
   }
 }
 
@@ -181,15 +135,10 @@ class TableErrorFilter implements ErrorFilter {
   }
 }
 
-typedef ErrorFilterPredicate = ErrorReaction? Function(
-  Object error,
-  StackTrace stackTrace,
-);
+typedef ErrorFilterPredicate =
+    ErrorReaction? Function(Object error, StackTrace stackTrace);
 
-ErrorReaction? errorFilter<TError>(
-  Object error,
-  ErrorReaction reaction,
-) {
+ErrorReaction? errorFilter<TError>(Object error, ErrorReaction reaction) {
   if (error is TError) {
     return reaction;
   }

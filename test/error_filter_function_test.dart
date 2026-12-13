@@ -39,15 +39,11 @@ void main() {
     // Reset global state before each test
     Command.globalExceptionHandler = null;
     Command.reportErrorHandlerExceptionsToGlobalHandler = true;
-    // ignore: deprecated_member_use_from_same_package
-    Command.debugErrorsThrowAlways = false;
   });
 
   tearDown(() {
     // Clean up global state after each test
     Command.globalExceptionHandler = null;
-    // ignore: deprecated_member_use_from_same_package
-    Command.debugErrorsThrowAlways = false;
   });
 
   group('ErrorFilterFn Basic Tests', () {
@@ -64,8 +60,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -87,15 +83,17 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
       expect(localHandlerCaught, isA<CommandError<void>>());
-      expect((localHandlerCaught as CommandError<void>).error,
-          isA<TimeoutException>());
+      expect(
+        (localHandlerCaught as CommandError<void>).error,
+        isA<TimeoutException>(),
+      );
       expect(globalHandlerCaught, null);
     });
 
@@ -112,8 +110,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -135,8 +133,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       expectLater(() => testCommand.run(), throwsA(isA<Exception>()));
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -172,8 +170,8 @@ void main() {
         ),
       ];
 
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       // Test NetworkException -> globalHandler
       commands[0].errors.listen((error, _) => localHandlerCaught = error);
@@ -201,8 +199,9 @@ void main() {
       Object? localHandlerCaught;
 
       // Set default error filter to global handler
-      Command.errorFilterDefault =
-          const ErrorFilerConstant(ErrorReaction.globalHandler);
+      Command.errorFilterDefault = const ErrorFilerConstant(
+        ErrorReaction.globalHandler,
+      );
 
       final testCommand = Command.createAsyncNoParamNoResult(
         throwException,
@@ -213,8 +212,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -224,7 +223,7 @@ void main() {
       expect(localHandlerCaught, null);
 
       // Reset default
-      Command.errorFilterDefault = const ErrorHandlerGlobalIfNoLocal();
+      Command.errorFilterDefault = const GlobalIfNoLocalErrorFilter();
     });
   });
 
@@ -233,7 +232,7 @@ void main() {
       expect(
         () => Command.createAsyncNoParamNoResult(
           throwException,
-          errorFilter: const ErrorHandlerLocal(),
+          errorFilter: const LocalErrorFilter(),
           errorFilterFn: (error, stackTrace) => ErrorReaction.localHandler,
         ),
         throwsA(isA<AssertionError>()),
@@ -259,14 +258,16 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
 
       expect(localHandlerCaught, isA<CommandError<void>>());
-      expect((localHandlerCaught as CommandError<void>).error,
-          isA<ValidationError>());
+      expect(
+        (localHandlerCaught as CommandError<void>).error,
+        isA<ValidationError>(),
+      );
       expect(globalHandlerCaught, null);
     });
 
@@ -287,8 +288,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run('test-param');
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -315,15 +316,17 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
 
       expect(localHandlerCaught, isA<CommandError<void>>());
-      expect((localHandlerCaught as CommandError<void>).error,
-          isA<TimeoutException>());
+      expect(
+        (localHandlerCaught as CommandError<void>).error,
+        isA<TimeoutException>(),
+      );
       expect(globalHandlerCaught, null);
     });
 
@@ -349,8 +352,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -376,8 +379,8 @@ void main() {
       );
 
       testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -386,32 +389,34 @@ void main() {
       expect(globalHandlerCaught, isA<NetworkException>());
     });
 
-    test('errorFilterFn with firstLocalThenGlobalHandler (with local)',
-        () async {
-      Object? globalHandlerCaught;
-      Object? localHandlerCaught;
+    test(
+      'errorFilterFn with firstLocalThenGlobalHandler (with local)',
+      () async {
+        Object? globalHandlerCaught;
+        Object? localHandlerCaught;
 
-      final testCommand = Command.createAsyncNoParamNoResult(
-        throwTimeoutError,
-        errorFilterFn: (error, stackTrace) {
-          if (error is TimeoutException) {
-            return ErrorReaction.firstLocalThenGlobalHandler;
-          }
-          return ErrorReaction.defaulErrorFilter;
-        },
-      );
+        final testCommand = Command.createAsyncNoParamNoResult(
+          throwTimeoutError,
+          errorFilterFn: (error, stackTrace) {
+            if (error is TimeoutException) {
+              return ErrorReaction.firstLocalThenGlobalHandler;
+            }
+            return ErrorReaction.defaulErrorFilter;
+          },
+        );
 
-      testCommand.errors.listen((error, _) => localHandlerCaught = error);
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+        testCommand.errors.listen((error, _) => localHandlerCaught = error);
+        Command.globalExceptionHandler = (error, _) =>
+            globalHandlerCaught = error.error;
 
-      testCommand.run();
-      await Future<void>.delayed(const Duration(milliseconds: 100));
+        testCommand.run();
+        await Future<void>.delayed(const Duration(milliseconds: 100));
 
-      // Should call local since it exists
-      expect(localHandlerCaught, isA<CommandError<void>>());
-      expect(globalHandlerCaught, null);
-    });
+        // Should call local since it exists
+        expect(localHandlerCaught, isA<CommandError<void>>());
+        expect(globalHandlerCaught, null);
+      },
+    );
 
     test('errorFilterFn with firstLocalThenGlobalHandler (no local)', () async {
       Object? globalHandlerCaught;
@@ -427,8 +432,8 @@ void main() {
       );
 
       // No local listener
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -449,8 +454,8 @@ void main() {
         },
       );
 
-      Command.globalExceptionHandler =
-          (error, _) => globalHandlerCaught = error.error;
+      Command.globalExceptionHandler = (error, _) =>
+          globalHandlerCaught = error.error;
 
       testCommand.run();
       await Future<void>.delayed(const Duration(milliseconds: 100));
@@ -475,7 +480,7 @@ void main() {
       );
 
       mockCommand.errors.listen((error, _) => localHandlerCaught = error);
-      mockCommand.endExecutionWithError('Mock error');
+      mockCommand.endRunWithError('Mock error');
 
       expect(localHandlerCaught, isA<CommandError<void>>());
     });
